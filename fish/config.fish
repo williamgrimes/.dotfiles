@@ -33,16 +33,18 @@ set -gx VISUAL "vim"
 ################################################################################
 # aliases
 ################################################################################
+alias less='bat_auto'
 alias c='clear'
 alias r='reset'
 alias q='exit'
 
 alias mv='mv -i'
 
+alias x="exit"
+
 alias ..="cd .."
 alias ...='cd ../..'
 alias ....='cd ../../..'
-alias lll='ls -lh'
 alias lll='ls -lha'
 alias rm='rm -I'
 
@@ -59,34 +61,6 @@ alias speedtest='curl -s https://raw.githubusercontent.com/sivel/speedtest-cli/m
 # zoxide - https://github.com/ajeetdsouza/zoxide
 ################################################################################
 zoxide init fish | source
-
-################################################################################
-# REBOOT
-################################################################################
-function reboot -d "Reboot with delay."
-    set countdown 5
-    echo "Starting reboot countdown (Ctrl+C to cancel) ..."
-    for i in (seq $countdown -1 1)
-        echo -n "... $i"
-        sleep 1
-    end
-    echo -e "\nRebooting now!"
-    /sbin/reboot
-end
-
-################################################################################
-# POWEROFF
-################################################################################
-function poweroff -d "Poweroff with delay"
-    set countdown 5
-    echo "Starting poweroff countdown (Ctrl+C to cancel) ..."
-    for i in (seq $countdown -1 1)
-        echo -n "... $i"
-        sleep 1
-    end
-    echo -e "\nPowering off now!"
-    /sbin/poweroff
-end
 
 ################################################################################
 # GUAKE THEMES 
