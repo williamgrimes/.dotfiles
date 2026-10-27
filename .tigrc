@@ -1,0 +1,56 @@
+# ==============================================================================
+# ⏱️ REFRESH & AUTOMATION
+# ==============================================================================
+# Automatically refresh Tig every 10 seconds to catch upstream changes
+set refresh-mode = periodic
+set refresh-interval = 5
+
+# Always display all branches and stashes, sorted topologically by default
+set main-options = --all --topo-order
+
+# ==============================================================================
+# 📊 INTERFACE & UI DISPLAY (COMPATIBLE WITH MODERN TIG)
+# ==============================================================================
+# Configure the Main View columns to display relative dates and abbreviated authors
+set main-view = date:relative author:abbreviated commit-title:yes,graph,refs
+
+# Automatically choose side-by-side or stacked split screens based on window width
+set vertical-split = auto
+
+# Use crisp UTF-8 line graphics for the git commit graph
+set line-graphics = utf-8
+
+# Use Vim-style smart case matching when searching text
+set ignore-case = smart-case
+
+# ==============================================================================
+# 🖱️ MOUSE & NAVIGATION CONTROL
+# ==============================================================================
+# Enable terminal mouse support for clicking rows and scrolling
+set mouse = yes
+set mouse-scroll = 3
+
+# Shift focus to the child view automatically when opening a commit or diff
+set focus-child = yes
+
+# ==============================================================================
+# ⌨️ CUSTOM KEYBINDINGS (bind)
+# ==============================================================================
+
+# --- Stash Management (Valid inside the 'Stash' view) ---
+# Press 'a' to apply the selected stash (prompts for confirmation)
+bind stash a !?git stash apply %(stash)
+
+# Press 'x' to safely drop the selected stash (prompts for confirmation)
+bind stash x !?git stash drop %(stash)
+
+
+# --- Quick Repository Operations ---
+# Press capital 'F' in any view to run a quick git pull
+bind generic F !git pull
+
+
+# --- Clipboard Actions (Linux / xsel) ---
+# Press capital 'Y' to copy the current commit ID hash directly to your clipboard
+bind generic Y !git show --format=%H --no-patch | xsel --clipboard --input
+
