@@ -1,5 +1,5 @@
 set hlsearch    " highlight all search results
-set ignorecase  " do case insensitive search 
+set ignorecase  " do case insensitive search
 set incsearch   " show incremental search results as you type
 set noswapfile  " disable swap file
 
@@ -19,19 +19,19 @@ cmap w!! w !sudo tee % >/dev/null
 " https://www.tdaly.co.uk/projects/vim-statusline-generator/
 set laststatus=2
 set statusline=
-set statusline+=\ 
+set statusline+=\
 set statusline+=%{StatuslineMode()}
-set statusline+=\ 
+set statusline+=\
 set statusline+=%F
-set statusline+=\ 
+set statusline+=\
 set statusline+=%{b:gitbranch}
 set statusline+=%=
 set statusline+=%y\ \[%{&ff}\]\ \[%{strlen(&fenc)?&fenc:'none'}\]
-set statusline+=\ 
+set statusline+=\
 set statusline+=column:\[%c\]
-set statusline+=\ 
+set statusline+=\
 set statusline+=line:\[%l/%L\]
-set statusline+=\ 
+set statusline+=\
 set statusline+=%m
 
 function! StatuslineMode()
