@@ -82,3 +82,12 @@ highlight DiffDelete cterm=BOLD ctermfg=0 ctermbg=1
 highlight DiffChange cterm=BOLD ctermfg=0 ctermbg=6
 highlight DiffText   cterm=BOLD ctermfg=0 ctermbg=6
 
+" Highlight trailing whitespace
+highlight TrailingWhiteSpace ctermbg=red
+autocmd BufWinEnter * match TrailingWhiteSpace /\s\+$/
+autocmd InsertEnter * match TrailingWhiteSpace /\s\+\%#\@<!$/
+autocmd InsertLeave * match TrailingWhiteSpace /\s\+$/
+
+" Remove trailing whitespace on save
+autocmd BufWritePre * %s/\s\+$//e
+
