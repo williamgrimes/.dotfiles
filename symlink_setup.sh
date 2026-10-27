@@ -4,7 +4,9 @@ This script sets up dotfiles configuration, either locally or remotely.
 
 It first checks if the --local, or --remote flag is passed as a command-line argument.
 It configures remote dotfiles by calling the backup_and_link function with a set of remote dotfiles.
-If the flag is not passed, it first creates the fish config directory if it does not exist, then creates symlinks for a set of local dotfiles and emacs configuration directory.
+If the flag is not passed, it first backs up the existing fish config directory and bin directory,
+then replaces them with symlinks to the dotfiles versions, and finally creates symlinks for
+a set of local dotfiles and the emacs configuration directory.
 
 The script uses a WAIT_TIME variable to sleep for 10 seconds before configuring the dotfiles.
 '
@@ -49,6 +51,29 @@ backup_and_link() {
     ln -s ~/.dotfiles/$FILE ~/$FILE_DROP_REMOTE
 }
 
+backup_and_link_dir() {
+    : '
+    This function takes in a home directory path as an argument, checks if it exists,
+    creates a backup with a timestamp in the format of YYYYMMDDHHSS,
+    and then creates a symbolic link from the specified dotfiles directory to that path.
+    '
+
+    TARGET=$1
+    SOURCE=$2
+
+    if [ -e ~/$TARGET ]; then
+        TIMESTAMP=$(date +%Y%m%d%H%M%S)
+        BACKUP_PATH="~/${TARGET}_backup_${TIMESTAMP}"
+
+        echo "~/${TARGET} exists, creating a backup directory ${BACKUP_PATH}"
+        mv ~/${TARGET} ${BACKUP_PATH}
+    fi
+
+    mkdir -p $(dirname ~/${TARGET})
+    echo "Creating a symlink for ./${TARGET}"
+    ln -s ${SOURCE} ~/${TARGET}
+}
+
 if [ "$1" == "--local" ]; then
 
     echo "**LOCAL DOTFILES**"
@@ -56,19 +81,8 @@ if [ "$1" == "--local" ]; then
 
     sleep $WAIT_TIME
 
-    FISH_CONFIG="~/.config/fish"
-
-    if [ ! -d $FISH_CONFIG ]
-    then
-        echo "Creating fish config directory at ${FISH_CONFIG}."
-        mkdir -p $FISH_CONFIG
-    else
-        echo "Directory ${FISH_CONFIG} exists, remove it and try again."
-        exit 0
-    fi
-
-    echo "Creating a symlink for .config.fish"
-    ln -s ~/.dotfiles/config.fish ~/.config/fish/config.fish
+    backup_and_link_dir ".config/fish" "~/.dotfiles/fish"
+    backup_and_link_dir ".local/bin" "~/.dotfiles/bin"
 
     backup_and_link ".gitconfig"
     backup_and_link ".tmux.conf"
