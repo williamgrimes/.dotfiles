@@ -19,20 +19,18 @@ cmap w!! w !sudo tee % >/dev/null
 " https://www.tdaly.co.uk/projects/vim-statusline-generator/
 set laststatus=2
 set statusline=
-set statusline+=\
-set statusline+=%{StatuslineMode()}
-set statusline+=\
-set statusline+=%F
-set statusline+=\
-set statusline+=%{b:gitbranch}
+set statusline+=\ \[%{StatuslineMode()}\]
+set statusline+=\ %F
+set statusline+=\ %{b:gitbranch}
 set statusline+=%=
 set statusline+=%y\ \[%{&ff}\]\ \[%{strlen(&fenc)?&fenc:'none'}\]
-set statusline+=\
-set statusline+=column:\[%c\]
-set statusline+=\
-set statusline+=line:\[%l/%L\]
-set statusline+=\
-set statusline+=%m
+set statusline+=\ column:\[%c\]
+set statusline+=\ line:\[%l/%L\]
+set statusline+=\ %m
+
+" statusline colours (bold dark blue on teal; #00d7af = xterm 43)
+highlight StatusLine   ctermfg=17 ctermbg=43 cterm=bold
+highlight StatusLineNC ctermfg=17 ctermbg=43 cterm=NONE
 
 function! StatuslineMode()
   let l:mode=mode()
