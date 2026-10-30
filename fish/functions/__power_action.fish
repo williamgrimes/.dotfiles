@@ -28,7 +28,7 @@ function __power_action --description "Countdown, then run a power action (priva
         printf '%s\n' \
             "Usage: $action [SECONDS] [OPTIONS]" \
             "" \
-            "$verb after a countdown (default: 5 seconds)." \
+            "$verb after a countdown (default: 10 seconds)." \
             "" \
             "Options:" \
             "  -n, --now       skip the countdown" \
@@ -37,7 +37,7 @@ function __power_action --description "Countdown, then run a power action (priva
         return 0
     end
 
-    set -l delay 5
+    set -l delay 10
     if set -q argv[1]
         set delay $argv[1]
     end
@@ -80,7 +80,7 @@ function __power_action --description "Countdown, then run a power action (priva
     end
 
     if test $delay -gt 0
-        set -l width 20
+        set -l width 100
         set -l hint ''
         if test $can_cancel -eq 1
             set hint ' (press any key to cancel)'
