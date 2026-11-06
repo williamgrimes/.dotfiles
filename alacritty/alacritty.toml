@@ -6,7 +6,9 @@ ipc_socket = true
 [window]
 decorations = "None"
 dynamic_padding = true
-# no opacity here — it comes from the theme file
+
+[colors]
+transparent_background_colors = true
 
 [font]
 size = 11.0
