@@ -57,6 +57,8 @@ alias vdd='vd $1 --csv-delimieter="|"'
 alias weather='curl wttr.in/uzes'
 alias speedtest='curl -s https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py | python3 -'
 
+alias y='yazi'
+
 ################################################################################
 # zoxide - https://github.com/ajeetdsouza/zoxide
 ################################################################################
