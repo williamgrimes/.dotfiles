@@ -1,3 +1,5 @@
 .vim/
 personal/custom.el
 personal/init.el
+alacritty/themes/active.toml
+pi-session-*.html
