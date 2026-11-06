@@ -65,7 +65,7 @@ alias y='yazi'
 zoxide init fish | source
 
 ################################################################################
-# GUAKE THEMES 
+# GUAKE THEMES
 # how to get palettes
 # 1 - change theme in preferences
 # 2 - dconf dump /org/guake/style/ > guake-settings.dconf
@@ -122,7 +122,7 @@ set -g UEBOOM2 "C0:28:8D:8F:98:30"
 
 function bc -a device -d "connect to bluetooth devices in DEVICES"
   if contains -- $device $DEVICES
-    bluetoothctl connect $$device 
+    bluetoothctl connect $$device
   else
     echo "Device '$device' not found in the list: $DEVICES"
   end
@@ -131,7 +131,7 @@ complete -f -c bc -a "$DEVICES"
 
 function bd -a device -d "disconnect from bluetooth devices in DEVICES"
   if contains -- $device $DEVICES
-    bluetoothctl disconnect $$device 
+    bluetoothctl disconnect $$device
   else
     echo "Device '$device' not found in the list: $DEVICES"
   end
