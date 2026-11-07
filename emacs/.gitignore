@@ -1,0 +1,25 @@
+# Emacs runtime state
+auto-save-list/
+transient/
+recentf
+url/
+tramp
+projects
+bookmarks
+history
+custom.el
+elpa/
+eln-cache/
+var/
+.cache/
+package-quickstart.el
+server/
+org-clock-save.el
+.org-id-locations
+
+# Byte-compiled and generated files
+*.elc
+*.eln
+*~
+\#*\#
+.#*
