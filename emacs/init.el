@@ -33,7 +33,18 @@
 
 ;;; Appearance and behaviour
 
-(set-face-attribute 'default nil :font "Fira Code" :height 150)
+(defvar my/font-family "Fira Code"
+  "Preferred default font family.")
+
+;; Setting :font to a missing family signals an error; :family does not.
+(when (display-graphic-p)
+  (if (and (ignore-errors (find-font (font-spec :family my/font-family)))
+           (memq my/font-family (font-family-list)))
+      (set-face-attribute 'default nil :family my/font-family :height 150)
+    (display-warning
+     'my/init
+     (format "Font %s not found; install fonts-firacode" my/font-family)
+     :warning)))
 (menu-bar-mode -1)
 (scroll-bar-mode -1)
 (blink-cursor-mode 1)
