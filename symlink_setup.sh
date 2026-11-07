@@ -89,7 +89,7 @@ if [ "$1" == "--local" ]; then
     backup_and_link ".vimrc"
 
     echo "Creating a symlink for ~/.emacs.d/"
-    ln -s ~/.dotfiles/personal ~/.emacs.d/
+    ln -s ~/.dotfiles/emacs ~/.emacs.d/
 
 elif [ "$1" == "--remote" ]; then
     echo "**REMOTE DOTFILES**"

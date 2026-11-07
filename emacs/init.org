@@ -15,13 +15,13 @@
   #+begin_comment
   curl -L https://github.com/bbatsov/prelude/raw/master/utils/installer.sh | sh
   #+end_comment
-3. Remove personal folder
+3. Remove old Emacs config
   #+begin_comment
-  sudo rm -r ~/.emacs.d/personal
+  sudo rm -r ~/.emacs.d
   #+end_comment
-4. Symlink personal folder
+4. Symlink Emacs config
   #+begin_comment
-  ln -s ~/.dotfiles/personal ~/.emacs.d/
+  ln -s ~/.dotfiles/emacs ~/.emacs.d
   #+end_comment
 5. Launch emacs
   #+begin_comment
@@ -59,7 +59,7 @@
 
 * Appearance and Behaviour
 ** Display
-Theme set in `personal/preload/preload.el`
+Theme set in `emacs/preload/preload.el`
 
 #+begin_src emacs-lisp
 (disable-theme 'zenburn)
@@ -207,7 +207,7 @@ Configuration of dashboard.
 (customize-set-variable 'dashboard-week-agenda t)
 (customize-set-variable 'dashboard-agenda-release-buffers t)
 (customize-set-variable 'dashboard-center-content t)
-(customize-set-variable 'dashboard-startup-banner "~/.dotfiles/personal/emacs3.png")
+(customize-set-variable 'dashboard-startup-banner "~/.dotfiles/emacs/emacs3.png")
 (customize-set-variable 'dashboard-image-banner-max-height 200)
 (customize-set-variable 'dashboard-banner-logo-title
                         (replace-regexp-in-string " (.*\n.*" "" (emacs-version)))
@@ -244,8 +244,8 @@ http://martinowen.net/blog/2010/02/03/tips-for-emacs-ibuffer.html
      ("TeX" (or (mode . TeX-output-mode)
                 (mode . plain-tex-mode)
                 (mode . latex-mode)))
-     ("emacs-config" (or (filename . ".emacs.d")
-                         (filename . "personal.el")
+     ("emacs-config" (or (filename . "dotfiles/emacs")
+                         (filename . "init.el")
                          (filename . "emacs-config")))
      ("Images" (or (mode . image-mode)
                    (name . "\*image-dired")))

@@ -1,5 +1,4 @@
 .vim/
-personal/custom.el
-personal/init.el
+emacs/custom.el
 alacritty/themes/active.toml
 pi-session-*.html
