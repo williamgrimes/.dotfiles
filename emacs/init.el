@@ -1,0 +1,338 @@
+;;; init.el --- Minimal Emacs configuration -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; A small, native package.el/use-package configuration for an
+;; Org-mode and Evil-centric workflow.
+
+;;; Code:
+
+;;; Packages
+
+(require 'package)
+(setq package-archives
+      '(("gnu"    . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+        ("melpa"  . "https://melpa.org/packages/"))
+      package-archive-priorities
+      '(("gnu" . 30) ("nongnu" . 20) ("melpa" . 10)))
+(package-initialize)
+
+(unless package-archive-contents
+  (package-refresh-contents))
+
+(require 'use-package)
+(setq use-package-always-ensure nil)
+
+;; Keep Customize out of init.el.
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(load custom-file :noerror)
+
+;; These must be set before Org and Solarized are loaded.
+(setq org-replace-disputed-keys t
+      solarized-use-variable-pitch nil)
+
+;;; Appearance and behaviour
+
+(set-face-attribute 'default nil :font "Fira Code" :height 150)
+(menu-bar-mode -1)
+(scroll-bar-mode -1)
+(blink-cursor-mode 1)
+
+(setq scroll-preserve-screen-position t
+      mouse-wheel-scroll-amount '(1 ((shift) . 1))
+      mouse-wheel-progressive-speed nil
+      confirm-kill-emacs 'y-or-n-p
+      ispell-dictionary "british")
+
+(setq-default truncate-lines t)
+
+;; Line numbers, except where they are noise.
+(require 'display-line-numbers)
+
+(defvar my/line-number-exempt-modes
+  '(vterm-mode eshell-mode shell-mode term-mode ansi-term-mode
+    comint-mode doc-view-mode)
+  "Major modes in which to leave line numbers off.")
+
+(defun my/display-line-numbers--turn-on ()
+  "Turn on `display-line-numbers-mode' outside exempt modes."
+  (unless (or (minibufferp)
+              (apply #'derived-mode-p my/line-number-exempt-modes))
+    (display-line-numbers-mode)))
+
+(advice-add 'display-line-numbers--turn-on :override
+            #'my/display-line-numbers--turn-on)
+(global-display-line-numbers-mode 1)
+
+;; Whitespace: tolerate one blank line at EOF.
+(setq whitespace-style '(face trailing tabs lines-tail empty)
+      whitespace-empty-at-eob-regexp "^[ \t\n]\\([ \t\n]+\\)\\'")
+
+(defun my/whitespace-no-lines-tail ()
+  "Don't highlight the tail of long lines in prose modes."
+  (setq-local whitespace-style (delq 'lines-tail whitespace-style)))
+
+(dolist (hook '(markdown-mode-hook gfm-mode-hook web-mode-hook org-mode-hook))
+  (add-hook hook #'my/whitespace-no-lines-tail))
+
+(global-whitespace-mode 1)
+
+;;; Evil
+
+(defun my/evil-normal-q ()
+  "Quit read-only buffers; otherwise record a macro as Vim's q does."
+  (interactive)
+  (if (or buffer-read-only (derived-mode-p 'special-mode))
+      (quit-window)
+    (call-interactively #'evil-record-macro)))
+
+(defun my/evil-quit ()
+  "Kill a saved file buffer, or quit a special buffer."
+  (interactive)
+  (cond
+   ((not (buffer-file-name))
+    (quit-window))
+   ((buffer-modified-p)
+    (user-error "No write since last change"))
+   (t
+    (kill-buffer (current-buffer)))))
+
+(defun my/evil-save-and-quit ()
+  "Save the current file buffer and kill it."
+  (interactive)
+  (unless (buffer-file-name)
+    (user-error "Buffer is not visiting a file"))
+  (save-buffer)
+  (kill-buffer (current-buffer)))
+
+(use-package evil
+  :ensure t
+  :init
+  (setq evil-respect-visual-line-mode t)
+  :config
+  (setq evil-undo-system 'undo-redo)
+  (evil-set-undo-system 'undo-redo)
+  (evil-mode 1)
+  (setq evil-emacs-state-modes
+        (delq 'ibuffer-mode
+              (delq 'recentf-dialog-mode evil-emacs-state-modes)))
+  (dolist (mode '(image-mode
+                  image-dired-thumbnail-mode
+                  image-dired-display-image-mode))
+    (add-to-list 'evil-emacs-state-modes mode))
+  (define-key evil-normal-state-map (kbd "q") #'my/evil-normal-q)
+  (evil-ex-define-cmd "q[uit]" #'my/evil-quit)
+  (evil-ex-define-cmd "wq" #'my/evil-save-and-quit))
+
+;;; Org
+
+(use-package org
+  :ensure nil
+  :init
+  (setq org-agenda-files '("~/Org")
+        org-todo-keywords
+        '((sequence "MAYBE(m)" "TODO(t)" "NEXT(n)" "WAITING(w)"
+                   "|" "DONE(d)" "CANCELLED(c)"))
+        org-startup-indented t
+        org-hide-emphasis-markers t
+        org-image-actual-width '(300)
+        org-cycle-include-plain-lists 'integrate)
+  :hook
+  (org-mode . visual-line-mode)
+  :config
+  (setq org-startup-with-inline-images t)
+  (require 'org-habit))
+
+(use-package org-superstar
+  :ensure t
+  :init
+  (setq org-superstar-special-todo-items t)
+  :hook
+  (org-mode . org-superstar-mode))
+
+(define-skeleton org-header-skeleton
+  "Header info for an Org file."
+  "Title: "
+  "#+TITLE: " str "\n"
+  "#+AUTHOR: " user-full-name "\n"
+  "#+DATE: " (format-time-string "%Y-%m-%d") "\n"
+  "#+STARTUP: content\n")
+
+(global-set-key (kbd "C-S-<f1>") #'org-header-skeleton)
+
+;;; Themes
+
+(use-package color-theme-sanityinc-tomorrow :ensure t :defer t)
+(use-package afternoon-theme :ensure t :defer t)
+(use-package nord-theme :ensure t :defer t)
+(use-package kosmos-theme :ensure t :defer t)
+(use-package solarized-theme :ensure t :defer t)
+(use-package leuven-theme :ensure t :defer t)
+
+(use-package theme-looper
+  :ensure t
+  :config
+  (theme-looper-set-favorite-themes
+   '(sanityinc-tomorrow-eighties
+     sanityinc-tomorrow-night
+     sanityinc-tomorrow-day
+     afternoon
+     nord
+     kosmos
+     solarized-dark
+     solarized-light
+     leuven
+     leuven-dark
+     *default*))
+  (global-set-key (kbd "C-|") #'theme-looper-select-theme)
+  (global-set-key (kbd "C-M-|") #'theme-looper-select-theme-from-all))
+
+(load-theme 'sanityinc-tomorrow-eighties t)
+
+;;; Dashboard and recent files
+
+(use-package dashboard
+  :ensure t
+  :config
+  (setq dashboard-startup-banner
+        (expand-file-name "emacs3.png" user-emacs-directory)
+        dashboard-image-banner-max-height 200
+        dashboard-banner-logo-title (format "Emacs %s" emacs-version)
+        dashboard-items '((agenda . 10)
+                          (projects . 10)
+                          (recents . 10)
+                          (bookmarks . 10)
+                          (registers . 3))
+        dashboard-week-agenda t
+        dashboard-agenda-release-buffers t
+        dashboard-center-content t
+        dashboard-projects-backend 'project-el
+        dashboard-icon-type 'all-the-icons
+        dashboard-set-heading-icons t
+        dashboard-set-file-icons t)
+  (dashboard-setup-startup-hook))
+
+(global-set-key (kbd "C-x C-h") #'dashboard-open)
+
+(setq recentf-max-menu-items 25
+      recentf-max-saved-items 100)
+(recentf-mode 1)
+(global-set-key (kbd "C-x C-r") #'recentf-open-files)
+
+;;; Ibuffer
+
+(use-package ibuffer
+  :ensure nil
+  :config
+  (setq ibuffer-expert t
+        ibuffer-show-empty-filter-groups nil
+        ibuffer-saved-filter-groups
+        '(("home"
+           ("Clojure" (mode . clojure-mode))
+           ("Clojure REPL" (or (name . "\\*cider")
+                               (name . "\\*nrepl")))
+           ("Data" (or (filename . "csv")
+                       (filename . "json$")))
+           ("Dired" (mode . dired-mode))
+           ("Docs" (mode . doc-view-mode))
+           ("emacs-config" (or (filename . "dotfiles/emacs")
+                               (filename . "init.el")
+                               (filename . "emacs-config")))
+           ("Images" (or (mode . image-mode)
+                         (name . "\\*image-dired")))
+           ("Magit" (or (name . "\\*magit")
+                        (mode . magit-log-mode)
+                        (mode . magit-status-mode)
+                        (mode . magit-diff-mode)
+                        (mode . magit-process-mode)
+                        (mode . magit-revision-mode)))
+           ("Org" (or (mode . org-mode)
+                      (filename . "Org")))
+           ("Python" (or (mode . python-mode)
+                         (mode . anaconda-mode)
+                         (name . "\\*Python\\*")
+                         (name . "\\*gud-pdb\\*")
+                         (name . "\\*Anaconda\\*")
+                         (name . "\\*anaconda-mode\\*")))
+           ("Shells" (or (mode . eshell-mode)
+                         (mode . bash-mode)
+                         (mode . sh-mode)
+                         (mode . shell-mode)))
+           ("Web" (or (mode . web-mode)
+                      (mode . html-mode)
+                      (mode . js2-mode)
+                      (mode . css-mode)
+                      (mode . gfm-mode)))
+           ("Help" (or (name . "\\*Help\\*")
+                       (name . "\\*Apropos\\*")
+                       (name . "\\*info\\*"))))))
+  :hook
+  (ibuffer-mode . (lambda ()
+                    (ibuffer-auto-mode 1)
+                    (ibuffer-switch-to-saved-filter-groups "home"))))
+
+(global-set-key (kbd "C-x C-b") #'ibuffer)
+
+;;; Dired
+
+(setq dired-listing-switches "-laXhG --group-directories-first"
+      dired-auto-revert-buffer t)
+
+(add-hook 'dired-mode-hook (lambda () (auto-revert-mode 1)))
+
+(use-package all-the-icons
+  :ensure t
+  :if (display-graphic-p))
+
+(use-package all-the-icons-dired
+  :ensure t
+  :if (display-graphic-p)
+  :hook
+  (dired-mode . all-the-icons-dired-mode))
+
+;;; Terminals
+
+(defun my/vterm-fish ()
+  "Open a fish shell in vterm."
+  (interactive)
+  (let ((vterm-shell (or (executable-find "fish") shell-file-name)))
+    (vterm)))
+
+(defun my/pi ()
+  "Run the pi coding agent in a dedicated vterm buffer."
+  (interactive)
+  (let ((pi (executable-find "pi")))
+    (unless pi
+      (user-error "The pi executable was not found"))
+    (let ((vterm-shell pi)
+          (vterm-buffer-name "*pi*"))
+      (vterm t))))
+
+(use-package vterm
+  :ensure t
+  :defer t
+  :init
+  (setq vterm-kill-buffer-on-exit t
+        vterm-max-scrollback 10000)
+  :bind
+  (("C-c t" . my/vterm-fish)
+   ("C-c p" . my/pi)))
+
+;;; Idle highlighting
+
+(use-package idle-highlight-mode
+  :ensure t
+  :hook
+  (prog-mode . (lambda ()
+                 (idle-highlight-mode 1)
+                 (setq-local idle-highlight-exclude-point t))))
+
+;;; Window movement
+
+(global-set-key (kbd "C-S-h") #'windmove-left)
+(global-set-key (kbd "C-S-l") #'windmove-right)
+(global-set-key (kbd "C-S-k") #'windmove-up)
+(global-set-key (kbd "C-S-j") #'windmove-down)
+
+(provide 'init)
+;;; init.el ends here
