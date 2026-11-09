@@ -173,6 +173,16 @@
   :hook
   (org-mode . org-superstar-mode))
 
+;; Org-aware Evil bindings: TAB/S-TAB cycling, structural editing, agenda keys.
+(use-package evil-org
+  :ensure t
+  :after org
+  :hook
+  (org-mode . evil-org-mode)
+  :config
+  (require 'evil-org-agenda)
+  (evil-org-agenda-set-keys))
+
 (define-skeleton org-header-skeleton
   "Header info for an Org file."
   "Title: "
