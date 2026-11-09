@@ -137,10 +137,21 @@
 
 ;;; Org
 
+(defvar my/org-directory (expand-file-name "~/Org")
+  "Directory holding the Org agenda files.")
+
+;; A missing directory must not break startup or the dashboard.
+(unless (file-directory-p my/org-directory)
+  (display-warning 'my/init
+                   (format "%s does not exist; the agenda will be empty"
+                           my/org-directory)
+                   :warning))
+
 (use-package org
   :ensure nil
   :init
-  (setq org-agenda-files '("~/Org")
+  (setq org-agenda-files (list my/org-directory)
+        org-agenda-skip-unavailable-files t
         org-todo-keywords
         '((sequence "MAYBE(m)" "TODO(t)" "NEXT(n)" "WAITING(w)"
                    "|" "DONE(d)" "CANCELLED(c)"))
