@@ -53,8 +53,11 @@
 (setq scroll-preserve-screen-position t
       mouse-wheel-scroll-amount '(1 ((shift) . 1))
       mouse-wheel-progressive-speed nil
-      confirm-kill-emacs 'y-or-n-p
       ispell-dictionary "british")
+
+;; Emacs already prompts to save modified buffers; only warn about live
+;; processes (vterm, pi), not about exiting an idle session.
+(setq confirm-kill-processes t)
 
 (setq-default truncate-lines t)
 
