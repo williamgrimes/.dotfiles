@@ -47,7 +47,7 @@
      :warning)))
 
 ;; Serif prose in Org only; code, tables, and line numbers stay monospace.
-(set-face-attribute 'variable-pitch nil :family "XCharter" :height 1.1)
+(set-face-attribute 'variable-pitch nil :family "Libertinus Serif" :height 1.05)
 
 (defun my/org-variable-pitch ()
   "Use a serif face for Org prose, monospace for code and tables."
