@@ -46,18 +46,6 @@
      (format "Font %s not found; install fonts-firacode" my/font-family)
      :warning)))
 
-;; Proportional prose in Org only; code, tables, and line numbers stay monospace.
-(set-face-attribute 'variable-pitch nil :family "Atkinson Hyperlegible Next" :height 1.0)
-
-(defun my/org-variable-pitch ()
-  "Use a proportional face for Org prose, monospace for code and tables."
-  (variable-pitch-mode 1)
-  (dolist (face '(org-block org-block-begin-line org-block-end-line
-                  org-code org-verbatim org-meta-line
-                  org-table org-table-row
-                  line-number line-number-current-line))
-    (face-remap-add-relative face 'fixed-pitch)))
-
 (menu-bar-mode -1)
 (scroll-bar-mode -1)
 (tool-bar-mode -1)
@@ -179,7 +167,6 @@
         org-cycle-include-plain-lists 'integrate)
   :hook
   (org-mode . visual-line-mode)
-  (org-mode . my/org-variable-pitch)
   :config
   (setq org-startup-with-inline-images t)
   (require 'org-habit))
