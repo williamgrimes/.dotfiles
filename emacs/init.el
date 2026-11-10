@@ -46,11 +46,11 @@
      (format "Font %s not found; install fonts-firacode" my/font-family)
      :warning)))
 
-;; Serif prose in Org only; code, tables, and line numbers stay monospace.
-(set-face-attribute 'variable-pitch nil :family "Libertinus Serif" :height 1.05)
+;; Proportional prose in Org only; code, tables, and line numbers stay monospace.
+(set-face-attribute 'variable-pitch nil :family "Atkinson Hyperlegible Next" :height 1.0)
 
 (defun my/org-variable-pitch ()
-  "Use a serif face for Org prose, monospace for code and tables."
+  "Use a proportional face for Org prose, monospace for code and tables."
   (variable-pitch-mode 1)
   (dolist (face '(org-block org-block-begin-line org-block-end-line
                   org-code org-verbatim org-meta-line
