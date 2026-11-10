@@ -238,7 +238,42 @@
   (global-set-key (kbd "C-|") #'theme-looper-select-theme)
   (global-set-key (kbd "C-M-|") #'theme-looper-select-theme-from-all))
 
-(load-theme 'sanityinc-tomorrow-eighties t)
+(defvar my/theme-dark 'sanityinc-tomorrow-eighties)
+(defvar my/theme-light 'sanityinc-tomorrow-day)
+
+(defun my/system-color-scheme ()
+  "Return `dark' or `light' from the desktop setting, or nil."
+  (when (executable-find "gsettings")
+    (let ((value (string-trim
+                  (shell-command-to-string
+                   "gsettings get org.gnome.desktop.interface color-scheme"))))
+      (cond ((string-match-p "prefer-dark" value) 'dark)
+            ((string-match-p "prefer-light" value) 'light)
+            ((string-match-p "default" value) 'light)))))
+
+(defun my/apply-system-theme (&optional scheme)
+  "Load the theme matching SCHEME, or the current system scheme."
+  (interactive)
+  (let ((theme (pcase (or scheme (my/system-color-scheme))
+                 ('dark my/theme-dark)
+                 ('light my/theme-light)
+                 (_ my/theme-dark))))
+    (unless (memq theme custom-enabled-themes)
+      (theme-looper-enable-theme theme))))
+
+(defun my/watch-color-scheme ()
+  "Switch themes when the desktop toggles light/dark."
+  (when (executable-find "gsettings")
+    (let ((proc (start-process "gsettings-color-scheme" nil
+                               "gsettings" "monitor"
+                               "org.gnome.desktop.interface" "color-scheme")))
+      ;; A live process would otherwise trigger the exit prompt.
+      (set-process-query-on-exit-flag proc nil)
+      (set-process-filter
+       proc (lambda (_proc _output) (my/apply-system-theme))))))
+
+(my/apply-system-theme)
+(add-hook 'after-init-hook #'my/watch-color-scheme)
 
 ;;; Dashboard and recent files
 
