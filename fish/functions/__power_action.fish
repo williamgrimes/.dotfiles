@@ -21,7 +21,7 @@ function __power_action --description "Countdown, then run a power action (priva
             return 2
     end
 
-    argparse -n $action h/help n/now d/dry-run -- $argv
+    argparse -n $action h/help n/now d/dry-run f/force v/verbose -- $argv
     or return 2
 
     if set -q _flag_help
@@ -33,7 +33,14 @@ function __power_action --description "Countdown, then run a power action (priva
             "Options:" \
             "  -n, --now       skip the countdown" \
             "  -d, --dry-run   run the countdown but do nothing" \
-            "  -h, --help      show this help"
+            "  -f, --force     skip the pre-flight checks and their prompt" \
+            "  -v, --verbose   also list other users' process counts" \
+            "  -h, --help      show this help" \
+            "" \
+            "Before the countdown, other sessions, blocking inhibitors and the" \
+            "shutdown authorization are checked. If anything needs attention you" \
+            "are asked before the countdown starts; without a terminal the command" \
+            "aborts instead, unless --force is given."
         return 0
     end
 
@@ -65,6 +72,29 @@ function __power_action --description "Countdown, then run a power action (priva
         set bold (set_color --bold)
         set dim (set_color brblack)
         set accent (set_color --bold yellow)
+    end
+
+    # Pre-flight checks run before the countdown so a refusal or an
+    # authentication prompt does not show up after the wait.
+    if not set -q _flag_force
+        set -l preflight_args
+        if set -q _flag_verbose
+            set preflight_args --verbose
+        end
+        __power_preflight $action $preflight_args
+        if test $status -eq 3; and not set -q _flag_dry_run
+            if test -t 0
+                printf '%sContinue anyway?%s [y/N] ' "$accent" "$reset"
+                read -l -P '' answer
+                if not string match -qi -- 'y*' $answer
+                    printf '%sAborted.%s\n' "$accent" "$reset"
+                    return 1
+                end
+            else
+                printf '%s: pre-flight check found problems; use --force to proceed\n' $action >&2
+                return 1
+            end
+        end
     end
 
     # Any-key cancel. fish's own `read` has no timeout, so read one byte
