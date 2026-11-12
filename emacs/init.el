@@ -345,6 +345,19 @@
 
 (global-set-key (kbd "C-x C-b") #'ibuffer)
 
+;;; Magit
+
+(use-package magit
+  :ensure t
+  :bind ("C-x g" . magit-status))
+
+;; Evil bindings for Magit's status, log, diff, and process buffers.
+(use-package evil-collection
+  :ensure t
+  :after magit
+  :config
+  (evil-collection-init '(magit)))
+
 ;;; Dired
 
 (setq dired-listing-switches "-laXhG --group-directories-first"
