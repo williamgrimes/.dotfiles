@@ -6,6 +6,7 @@ A collection of dotfiles, settings, and configurations.
 * bash
 * emacs
 * gitconfig
+* kitty - GPU-accelerated terminal emulator (being trialled alongside alacritty)
 * tmux
 * vim
 
