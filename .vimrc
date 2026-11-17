@@ -3,6 +3,10 @@ set ignorecase  " do case insensitive search
 set incsearch   " show incremental search results as you type
 set noswapfile  " disable swap file
 
+" Don't ring the terminal bell for a no-op backspace: tmux turns any bell into
+" the "agent done" alert (see .tmux.conf 'AGENT DONE SIGNAL (bell)').
+set belloff=backspace
+
 " set number      " display line number
 " :highlight LineNr ctermfg=DarkGrey
 
