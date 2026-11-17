@@ -7,8 +7,9 @@ set noswapfile  " disable swap file
 " the "agent done" alert (see .tmux.conf 'AGENT DONE SIGNAL (bell)').
 set belloff=backspace
 
-" set number      " display line number
-" :highlight LineNr ctermfg=DarkGrey
+set number        " display line numbers
+set numberwidth=4
+highlight LineNr ctermfg=DarkGrey
 
 set tabstop=4
 set shiftwidth=4
