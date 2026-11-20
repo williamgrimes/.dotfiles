@@ -155,7 +155,11 @@
 (use-package org
   :ensure nil
   :init
-  (setq org-agenda-files (list my/org-directory)
+  (setq org-agenda-files
+        (append
+         (list (expand-file-name "planner.org" my/org-directory))
+         (mapcar (lambda (dir) (expand-file-name dir my/org-directory))
+                 '("finance" "projects")))
         org-agenda-skip-unavailable-files t
         org-todo-keywords
         '((sequence "MAYBE(m)" "TODO(t)" "NEXT(n)" "WAITING(w)"
