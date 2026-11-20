@@ -1,0 +1,12 @@
+# yazi/keymap.toml
+# Additions on top of the preset keymap; nothing here is bound by default.
+#
+# Requires the plugin: ya pkg add yazi-rs/plugins:toggle-pane
+
+[mgr]
+
+prepend_keymap = [
+	# One keystroke for "image, fill the screen". Respects [mgr].ratio on the
+	# way back out.
+	{ on = "T", run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
+]

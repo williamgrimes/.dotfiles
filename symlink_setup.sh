@@ -84,6 +84,7 @@ if [ "$1" == "--local" ]; then
     backup_and_link_dir ".config/alacritty" "~/.dotfiles/alacritty"
     backup_and_link_dir ".config/kitty" "~/.dotfiles/kitty"
     backup_and_link_dir ".config/fish" "~/.dotfiles/fish"
+    backup_and_link_dir ".config/yazi" "~/.dotfiles/yazi"
     backup_and_link_dir ".local/bin" "~/.dotfiles/bin"
 
     backup_and_link ".gitconfig"
