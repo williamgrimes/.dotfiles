@@ -45,6 +45,17 @@ PY
     ;;
 esac
 
-body="📂  Window $win · $pane_path"
-[ -n "$title" ] && body=$(printf '📝  %s\n%s' "$title" "$body")
-exec notify-send -a "$sess/$wname" --hint=BOOLEAN:transient:true -- "🤖  Agent Done" "$body"
+# GNOME Shell rewrites literal newlines in the notification body to spaces
+# (js/ui/messageList.js: text.replace(/\n/g, ' ')) but always renders the body
+# as Pango markup, so a "&#10;" entity is the only way to get a line break.
+# Escape &<> first: an unescaped markup character makes set_markup fail and
+# the banner is dropped entirely.
+esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+
+win_line="📂  Window $win · $(esc "$pane_path")"
+if [ -n "$title" ]; then
+  body="📝  $(esc "$title")\\r$win_line"
+else
+  body="$win_line"
+fi
+exec notify-send --app-name="$sess/$wname" --transient --expire-time=10000 -- "🤖  Agent Done" "$body"
