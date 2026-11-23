@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # Bell-hook notifier: desktop banner enriched with the agent session title
 # (omp JSONL or opencode SQLite, picked by window name) for the window that
-# rang. Args: <pane path> <#I> <#S> <#W>.
+# rang. Args: [--test] <pane path> <#I> <#S> <#W>. --test sends one synthetic
+# titled banner through the real formatting path and skips DB lookups.
 set -u
-pane_path=${1:-$PWD} win=${2:-?} sess=${3:-?} wname=${4:-?}
+test_mode=0
+if [ "${1:-}" = "--test" ]; then test_mode=1; shift; fi
 
 title=""
+if [ "$test_mode" -eq 1 ]; then
+  pane_path=${1:-/srv/agents/demo-api} win=${2:-7} sess=${3:-testbench} wname=${4:-omp/refactor-auth}
+  title='Refactor & fix the auth parser <token_cache> — verify escaping & a deliberately long title that must wrap inside the banner'
+else
+  pane_path=${1:-$PWD} win=${2:-?} sess=${3:-?} wname=${4:-?}
 case "$wname" in
   oc/*)
     # OpenCode's live store is SQLite (session_v2; `session` is the retired
@@ -44,6 +51,7 @@ PY
     fi
     ;;
 esac
+fi
 
 # GNOME Shell rewrites literal newlines in the notification body to spaces
 # (js/ui/messageList.js: text.replace(/\n/g, ' ')) but always renders the body
