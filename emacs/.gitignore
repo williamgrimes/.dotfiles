@@ -1,5 +1,6 @@
 # Emacs runtime state
 auto-save-list/
+dirvish/
 transient/
 recentf
 url/
