@@ -360,7 +360,7 @@
   :ensure t
   :after magit
   :config
-  (evil-collection-init '(magit)))
+  (evil-collection-init '(magit dired)))
 
 ;;; Dired
 
