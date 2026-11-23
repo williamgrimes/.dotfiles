@@ -373,11 +373,29 @@
   :ensure t
   :if (display-graphic-p))
 
-(use-package all-the-icons-dired
+(use-package dirvish
   :ensure t
-  :if (display-graphic-p)
-  :hook
-  (dired-mode . all-the-icons-dired-mode))
+  :bind
+  (("C-x C-d" . dirvish)        ; replaces list-directory (trivial builtin)
+   ("C-x C-j" . dirvish-side))  ; sidebar toggle; dired-x not loaded, key free
+  :config
+  ;; ELPA packaging leaves extensions/ off load-path; add it before the requires.
+  (add-to-list 'load-path
+               (expand-file-name "extensions"
+                                 (file-name-directory (locate-library "dirvish"))))
+  (setq dirvish-attributes
+        (if (display-graphic-p)
+            '(subtree-state all-the-icons collapse vc-state file-size file-time)
+          '(subtree-state collapse vc-state file-size file-time)))
+  (require 'dirvish-side)
+  (require 'dirvish-narrow)
+  (require 'dirvish-peek)
+  (dirvish-override-dired-mode)   ; M-x dired / dired-other-window open as dirvish
+  (dirvish-peek-mode)             ; previews inside the C-x C-f minibuffer prompt
+  (evil-define-key 'normal dirvish-mode-map
+    "," #'dirvish-dispatch        ; transient cheat-sheet menu
+    "s" #'dirvish-narrow
+    "q" #'dirvish-quit))          ; wins over evil-collection's q → quit-window
 
 ;;; Terminals
 
