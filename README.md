@@ -2,11 +2,10 @@
 A collection of dotfiles, settings, and configurations.
 
 * aliases
-* alacritty - GPU-accelerated terminal emulator (Rust-based)
 * bash
 * emacs
 * gitconfig
-* kitty - GPU-accelerated terminal emulator (being trialled alongside alacritty)
+* kitty - GPU-accelerated terminal emulator
 * tmux
 * vim
 
