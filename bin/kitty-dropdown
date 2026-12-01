@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Toggle a full-screen, scratchpad-backed Kitty dropdown.
+# Spawned windows get class "kitty-dropdown"; the i3 rule in
+# ~/.config/regolith3/i3/config.d/40_kitty-dropdown floats it,
+# sizes it to the workspace and parks it in the scratchpad.
+#
+# Usage: kitty-dropdown            toggle
+#        kitty-dropdown --hidden   spawn only (used at session start)
+
+set -euo pipefail
+
+CLASS=kitty-dropdown
+
+have_win() {
+  i3-msg -t get_tree | jq -e --arg c "$CLASS" \
+    'any(.. | objects; .window_properties?.class? == $c)' >/dev/null 2>&1
+}
+
+spawn_if_missing() {
+  have_win && return 0
+  i3-msg -q "exec --no-startup-id kitty --class $CLASS $HOME/.local/bin/tmux-shell.sh"
+  for _ in $(seq 1 60); do
+    have_win && return 0
+    sleep 0.05
+  done
+  return 1
+}
+
+if ! spawn_if_missing; then
+  echo "kitty-dropdown: window did not appear" >&2
+  exit 1
+fi
+
+if [[ "${1:-}" == "--hidden" ]]; then
+  exit 0
+fi
+
+i3-msg -q "[class=\"$CLASS\"] scratchpad show; [class=\"$CLASS\"] resize set 100 ppt 100 ppt, move position 0 0"

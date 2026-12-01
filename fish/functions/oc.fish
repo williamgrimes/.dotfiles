@@ -1,3 +1,7 @@
-function oc    --description "Run OpenCode via Docker"
-    ~/OllamaFarm/opencode/opencode-docker.sh $argv
+function oc --description "Run OpenCode"
+    if test -x "$HOME/.opencode/bin/opencode"
+        "$HOME/.opencode/bin/opencode" $argv
+    else
+        "$HOME/OllamaFarm/opencode/opencode-docker.sh" $argv
+    end
 end

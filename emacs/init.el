@@ -56,6 +56,14 @@
       mouse-wheel-progressive-speed nil
       ispell-dictionary "british")
 
+;; Terminal bells are indistinguishable from agent-done bells in tmux.
+(defun my/ring-bell ()
+  "Ring only in graphical frames; keep terminal bells out of tmux."
+  (when (display-graphic-p)
+    (let ((ring-bell-function nil))
+      (ding))))
+(setq ring-bell-function #'my/ring-bell)
+
 ;; Emacs already prompts to save modified buffers; only warn about live
 ;; processes (vterm, pi), not about exiting an idle session.
 (setq confirm-kill-processes t)
@@ -92,6 +100,9 @@
   (add-hook hook #'my/whitespace-no-lines-tail))
 
 (global-whitespace-mode 1)
+
+;; Trim trailing whitespace on save.
+(add-hook 'before-save-hook #'delete-trailing-whitespace)
 
 ;;; Evil
 
@@ -191,6 +202,11 @@
   (require 'evil-org-agenda)
   (evil-org-agenda-set-keys))
 
+;; A terminal reports Tab as C-i, which Evil binds to jump-forward. Give Org
+;; its cycling key back without losing the jump binding in other modes.
+(with-eval-after-load 'evil-org
+  (evil-define-key 'normal 'evil-org-mode (kbd "C-i") #'org-cycle))
+
 (define-skeleton org-header-skeleton
   "Header info for an Org file."
   "Title: "
@@ -287,6 +303,18 @@
         dashboard-set-heading-icons t
         dashboard-set-file-icons t)
   (dashboard-setup-startup-hook))
+
+;; The startup hooks above only fire when the daemon boots, so the dashboard is
+;; drawn in its hidden initial frame. The server consults `initial-buffer-choice'
+;; for empty client frames; return the dashboard there so `emacsclient -t' and
+;; `-c' open it too, while a client given a file still opens that file.
+(defun my/dashboard-initial-buffer ()
+  "Open the dashboard as the initial buffer of a new client frame."
+  (when (fboundp 'dashboard-open)
+    (dashboard-open))
+  (get-buffer dashboard-buffer-name))
+
+(setq initial-buffer-choice #'my/dashboard-initial-buffer)
 
 (global-set-key (kbd "C-x C-h") #'dashboard-open)
 
