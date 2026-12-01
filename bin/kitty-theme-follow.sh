@@ -77,16 +77,19 @@ notify_opencode() {
 }
 
 apply() {
-	local cs gt want
-	cs=$(gsettings get "$SCHEMA" color-scheme 2>/dev/null | tr -d "'")
-	gt=$(gsettings get "$SCHEMA" gtk-theme 2>/dev/null | tr -d "'")
+	local cs want
+	# A failed read (no session bus yet) must not kill the watcher under
+	# set -e/pipefail; an empty value falls through to "light" below.
+	cs=$(gsettings get "$SCHEMA" color-scheme 2>/dev/null | tr -d "'" || true)
 
+	# GNOME Settings has no "Light" toggle on Ubuntu: light mode is reported
+	# as color-scheme "default" (the Adwaita default), dark as "prefer-dark".
+	# Do NOT infer the tone from gtk-theme -- a user-pinned dark theme such as
+	# Ayu-Mirage-Dark stays in place in light mode and would pin us to dark.
 	case "$cs" in
 	prefer-dark) want=dark ;;
-	prefer-light) want=light ;;
-	*) # "default": infer from the GTK theme name (handles Yaru-dark)
-		if [[ ${gt,,} == *dark* ]]; then want=dark; else want=light; fi
-		;;
+	prefer-light | default) want=light ;;
+	*) want=light ;;
 	esac
 
 	# A missing source theme (partial checkout?) must not kill the monitor
@@ -97,10 +100,12 @@ apply() {
 		return 0
 	fi
 
-	# atomic swap: temp file + rename, so kitty never reads a half-written include
+	# atomic swap: temp file + rename, so kitty never reads a half-written include.
+	# mktemp is 0600; widen it so active.conf is not accidentally private.
 	local tmp
 	tmp=$(mktemp "$THEMES/.active.XXXXXX")
 	cp "$THEMES/$want.conf" "$tmp"
+	chmod 644 "$tmp"
 	mv -f "$tmp" "$THEMES/active.conf"
 
 	# Kitty watches included files, so the reload signal is belt-and-braces.
@@ -109,7 +114,7 @@ apply() {
 	sleep 0.3 # let kitty and tmux settle before OpenCode re-queries colours
 	notify_opencode
 
-	logger -t kitty-theme "switched to $want (color-scheme=$cs gtk-theme=$gt)"
+	logger -t kitty-theme "switched to $want (color-scheme=${cs:-<unreadable>})"
 }
 
 # Apply the current theme once at startup too, so a fresh watcher / tmux
@@ -117,5 +122,13 @@ apply() {
 sync_tmux_theme
 notify_opencode
 apply
-# schema-wide monitor: catches both color-scheme and gtk-theme changes
-gsettings monitor "$SCHEMA" | while IFS= read -r _; do apply; done
+logger -t kitty-theme "watching $SCHEMA (color-scheme=$(gsettings get "$SCHEMA" color-scheme 2>/dev/null | tr -d "'" || true))"
+
+# Change notifications give an instant response.
+gsettings monitor "$SCHEMA" 2>/dev/null | while IFS= read -r _; do apply; done &
+
+# A slow reconcile is the safety net: gsettings monitor can go silent across a
+# session-bus hiccup, and apply() is idempotent and returns in milliseconds
+# when active.conf already matches. This keeps the service a live supervisor
+# instead of a single point of failure.
+while sleep 5; do apply; done
