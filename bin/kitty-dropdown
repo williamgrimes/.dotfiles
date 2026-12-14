@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Toggle a full-screen, scratchpad-backed Kitty dropdown.
-# Spawned windows get class "kitty-dropdown"; the i3 rule in
-# ~/.config/regolith3/i3/config.d/40_kitty-dropdown floats it,
-# sizes it to the workspace and parks it in the scratchpad.
+# Spawned windows get class "kitty-dropdown"; the WM rule in
+# ~/.config/regolith3/{i3,sway}/config.d/40_kitty-dropdown floats it and
+# parks it in the scratchpad. It is shown fullscreen so it also covers the
+# bar, like the X11 dropdown did.
 #
 # Usage: kitty-dropdown            toggle
 #        kitty-dropdown --hidden   spawn only (used at session start)
@@ -11,14 +12,32 @@ set -euo pipefail
 
 CLASS=kitty-dropdown
 
+# Talk to i3 on X11 and to sway on Wayland. Sway provides swaymsg but no
+# i3-msg, and native Wayland windows are matched by app_id instead of class.
+# Kitty's --class sets the app_id on Wayland, so CLASS works for both.
+if [[ -n "${SWAYSOCK:-}" ]]; then
+  wm_msg() { swaymsg "$@"; }
+  wm_exec() { swaymsg "$@" >/dev/null; }
+  win_selector() { printf '[app_id="%s"]' "$CLASS"; }
+else
+  wm_msg() { i3-msg "$@"; }
+  wm_exec() { i3-msg -q "$@"; }
+  win_selector() { printf '[class="%s"]' "$CLASS"; }
+fi
+
 have_win() {
-  i3-msg -t get_tree | jq -e --arg c "$CLASS" \
-    'any(.. | objects; .window_properties?.class? == $c)' >/dev/null 2>&1
+  wm_msg -t get_tree | jq -e --arg c "$CLASS" \
+    'any(.. | objects; .app_id? == $c or .window_properties?.class? == $c)' >/dev/null 2>&1
+}
+
+win_visible() {
+  wm_msg -t get_tree | jq -e --arg c "$CLASS" \
+    'any(.. | objects; (.app_id? == $c or .window_properties?.class? == $c) and .visible == true)' >/dev/null 2>&1
 }
 
 spawn_if_missing() {
   have_win && return 0
-  i3-msg -q "exec --no-startup-id kitty --class $CLASS $HOME/.local/bin/tmux-shell.sh"
+  wm_exec "exec --no-startup-id kitty --class $CLASS $HOME/.local/bin/tmux-shell.sh"
   for _ in $(seq 1 60); do
     have_win && return 0
     sleep 0.05
@@ -35,4 +54,12 @@ if [[ "${1:-}" == "--hidden" ]]; then
   exit 0
 fi
 
-i3-msg -q "[class=\"$CLASS\"] scratchpad show; [class=\"$CLASS\"] resize set 100 ppt 100 ppt, move position 0 0"
+sel=$(win_selector)
+if win_visible; then
+  # Hide it again; this also drops fullscreen.
+  wm_exec "$sel move scratchpad"
+else
+  # Bring it to the current workspace (it may be parked in the scratchpad or
+  # left behind on another workspace), then cover the bar with fullscreen.
+  wm_exec "$sel move to workspace current; $sel fullscreen enable; $sel focus"
+fi
