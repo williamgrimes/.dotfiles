@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# i3status-rs block: current weather, ported from the i3xrocks weather block.
+#
+# Uses the same settings as the X11 session: i3xrocks.weather.location
+# (Freiburg), i3xrocks.weather.format (wttr.in format, "1") and optionally
+# i3xrocks.weather.units. The output is a JSON object for i3status-rs; run
+# with --click to open the configured action URL instead.
+set -euo pipefail
+
+# Regolith exposes look/settings resources through Xresources on X11 and the
+# trawl store on Wayland; pick the matching getter.
+resource() {
+    if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]] && command -v trawlcat >/dev/null 2>&1; then
+        trawlcat "$@" 2>/dev/null
+    else
+        xrescat "$@" 2>/dev/null
+    fi
+}
+
+LOCATION="$(resource i3xrocks.weather.location '')"
+FORMAT="$(resource i3xrocks.weather.format '1')"
+UNITS="$(resource i3xrocks.weather.units '')"
+ERROR_MESSAGE="$(resource i3xrocks.weather.error_message $'\u26D4')"
+
+if [[ "${1:-}" == "--click" ]]; then
+    ACTION="$(resource i3xrocks.action.weather '')"
+    if [[ -z "$ACTION" ]]; then
+        ACTION="xdg-open https://wttr.in/${LOCATION}${UNITS:+?${UNITS}}"
+    fi
+    exec sh -c "$ACTION"
+fi
+
+UNIT_QUERY=""
+if [[ -n "$UNITS" ]]; then
+    UNIT_QUERY="&${UNITS}"
+fi
+
+TEXT="$ERROR_MESSAGE"
+if WEATHER=$(curl -sS --fail --max-time 10 \
+        "https://wttr.in/${LOCATION}?format=${FORMAT}${UNIT_QUERY}") \
+    && ! grep -q -P 'Unknown\slocation' <<<"$WEATHER" \
+    && ! grep -q -i -P '^\s*<(!doctype|html)' <<<"$WEATHER"; then
+    # wttr.in pads its reply for terminal alignment; collapse each run of
+    # whitespace to a single space and trim the ends like the X11 block did.
+    TEXT=$(printf '%s' "$WEATHER" | tr '\n' ' ' \
+        | sed -e 's/[[:space:]]\+/ /g' -e 's/^ //' -e 's/ $//')
+fi
+
+# The reply is free text; escape it for the JSON object.
+TEXT=$(printf '%s' "$TEXT" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+printf '{"text":"%s"}\n' "$TEXT"

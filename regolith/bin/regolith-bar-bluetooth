@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# i3status-rs block: names of the connected Bluetooth devices.
+#
+# Port of the i3xrocks bluetooth block, which lists every connected device
+# instead of one fixed MAC address. The block is hidden while nothing is
+# connected, exactly like the X11 block's empty output.
+set -euo pipefail
+
+NAMES=$(bluetoothctl devices Connected 2>/dev/null \
+    | sed -E 's/^Device [0-9A-Fa-f:]{17} //' \
+    | paste -sd' ' - || true)
+
+NAMES=$(printf '%s' "$NAMES" | sed -e 's/^ *//' -e 's/ *$//')
+
+if [[ -z "$NAMES" ]]; then
+    printf '{}\n'
+    exit 0
+fi
+
+# Device names are free text; escape them for the JSON object.
+NAMES=$(printf '%s' "$NAMES" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+printf '{"icon":"bluetooth","text":"%s"}\n' "$NAMES"

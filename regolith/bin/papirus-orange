@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Set Papirus folder icons to the orange variant for every installed Papirus
+# theme. Intended to be run with sudo (the icon themes live in
+# /usr/share/icons); the -o flag keeps the choice stateless instead of
+# writing a config file.
+set -euo pipefail
+
+SELF_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+
+for theme in Papirus Papirus-Dark Papirus-Light; do
+    "${SELF_DIR}/papirus-folders" -o -C orange -t "${theme}"
+done
+
+echo "Papirus folders set to orange."

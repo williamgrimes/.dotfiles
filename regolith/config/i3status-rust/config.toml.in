@@ -1,0 +1,146 @@
+[theme]
+# Symlink switched between theme-dark.toml and theme-light.toml by
+# ~/.dotfiles/regolith/bin/theme-toggle, so the bar follows the light/dark look.
+theme = "@HOME@/.config/regolith3/i3status-rust/theme.toml"
+
+[icons]
+icons = "awesome4"
+
+# Focused window title, leftmost like the X11 session's first bar block.
+[[block]]
+block = "focused_window"
+[block.format]
+full = " $title.str(max_w:21) |"
+short = " $title.str(max_w:10) |"
+
+# The active keyboard layout, updated as soon as it changes, as the
+# keyboard-layout blocklet shows it in the X11 session. A left click opens
+# the keyboard settings, where input sources are added and removed.
+[[block]]
+block = "keyboard_layout"
+# Only with a keyboard that has a layout: without one (a headless or remote
+# session) the block shows "Failed to get current input". Checked when the
+# bar starts.
+if_command = "swaymsg -t get_inputs -r | grep -q '\"xkb_active_layout_name\": *\"'"
+driver = "sway"
+format = " \uf11c $layout "
+[[block.click]]
+button = "left"
+cmd = "regolith-control-center keyboard"
+
+# Current weather, like the X11 session's weather blocklet. The location,
+# wttr.in format and units come from the i3xrocks.weather.* resources.
+[[block]]
+block = "custom"
+command = "@HOME@/.dotfiles/regolith/bin/regolith-bar-weather"
+json = true
+interval = 1200
+format = " $text.pango-str() "
+[[block.click]]
+button = "left"
+cmd = "@HOME@/.dotfiles/regolith/bin/regolith-bar-weather --click"
+
+# Connected Bluetooth devices, like the X11 session's bluetooth blocklet.
+# Hidden while nothing is connected.
+[[block]]
+block = "custom"
+command = "@HOME@/.dotfiles/regolith/bin/regolith-bar-bluetooth"
+json = true
+hide_when_empty = true
+interval = 20
+format = " $icon $text.pango-str() "
+[[block.click]]
+button = "left"
+cmd = "regolith-control-center bluetooth"
+
+[[block]]
+block = "net"
+
+# CPU usage, also shown by the X11 session's bar
+[[block]]
+block = "cpu"
+interval = 5
+format = " $icon $utilization.eng(w:2) "
+
+[[block]]
+block = "disk_space"
+path = "/"
+info_type = "available"
+alert_unit = "GB"
+interval = 20
+warning = 20.0
+alert = 10.0
+format = " $icon $available.eng(w:2) "
+
+[[block]]
+block = "memory"
+format = " $icon $mem_total_used_percents.eng(w:2) "
+format_alt = " $icon_swap $swap_used_percents.eng(w:2) "
+
+[[block]]
+block = "battery"
+format = " $icon\u2009 $percentage "
+# Hidden while there is no battery, e.g. on a desktop or after UPower stops
+missing_format = ""
+device = "DisplayDevice"
+driver = "upower"
+[[block.click]]
+button = "left"
+cmd = "regolith-control-center power"
+
+[[block]]
+block = "rofication"
+# Only while Rofication is installed: without its daemon the block shows
+# "Failed to connect to socket". Checked when the bar starts.
+if_command = "command -v rofication-daemon"
+interval = 1
+socket_path = "/tmp/rofi_notification_daemon"
+[[block.click]]
+button = "left"
+cmd = "ilia -p notifications"
+
+[[block]]
+block = "sound"
+driver = "pulseaudio"
+
+[[block.click]]
+button = "left"
+cmd = "regolith-control-center sound"
+
+# Date and time, chosen like the X11 session's bar: the time follows
+# Settings > Date & Time > Time Format (12h/24h), and the Xresource
+# i3xrocks.date.format2 (a date(1) format) replaces both when it is set.
+[[block]]
+block = "custom"
+command = "/usr/libexec/i3status-rs/regolith-bar-time date '%a-%d/%m/%y'"
+json = true
+hide_when_empty = true
+interval = 5
+format = "\uf073 $text.pango-str()"
+[[block.click]]
+button = "left"
+cmd = "regolith-control-center datetime"
+
+[[block]]
+block = "custom"
+command = "/usr/libexec/i3status-rs/regolith-bar-time time"
+json = true
+interval = 5
+format = "$icon $text.pango-str()"
+[[block.click]]
+button = "left"
+cmd = "regolith-control-center datetime"
+
+# Small light/dark theme switch box, like the X11 session's theme-box block.
+# The colour comes from i3xrocks.theme-box.color, which each look defines, so
+# it is light on the dark bar and dark on the light bar. Left click toggles
+# the theme, exactly like Super+Shift+D.
+[[block]]
+block = "custom"
+command = "@HOME@/.dotfiles/regolith/bin/i3xrocks-theme-box"
+interval = "once"
+format = " $text.pango-str() "
+[[block.click]]
+button = "left"
+cmd = "@HOME@/.dotfiles/regolith/bin/theme-toggle"
+

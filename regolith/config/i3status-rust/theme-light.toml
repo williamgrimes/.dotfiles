@@ -1,0 +1,7 @@
+# i3status-rs theme for the light Regolith look (Ayu Light).
+# Keep in sync with ~/.config/regolith3/looks/light-look/root.
+idle_fg = "#6C7680"
+info_fg = "#5C6773"
+good_fg = "#86B300"
+warning_fg = "#F08437"
+critical_fg = "#FC4138"

@@ -1,0 +1,111 @@
+! --------------------------------------------
+! -- Regolith look: light-look
+! -- Light theme: Ayu, with the same orange
+! -- focus accent used by the dark look.
+! --------------------------------------------
+
+regolith.look: light-look
+
+! --------------------------------------------
+! -- Wallpaper
+! --------------------------------------------
+
+regolith.wallpaper.file: ~/.dotfiles/regolith/wallpapers/light-look.jpg
+regolith.wallpaper.options: zoom
+regolith.lockscreen.wallpaper.file: ~/.dotfiles/regolith/wallpapers/light-look.jpg
+regolith.lockscreen.wallpaper.options: zoom
+
+! --------------------------------------------
+! -- Theme elements
+! --------------------------------------------
+
+gtk.theme_name: Ayu
+gtk.icon_theme_name: Papirus-Light
+
+! --------------------------------------------
+! -- Fonts
+! --------------------------------------------
+
+#define gtk_font_name Bitstream Vera Sans 11
+#define gtk_document_font_name Sans 11
+#define gtk_monospace_font_name BitstreamVeraSansMono Nerd Font 12
+
+gtk.font_name: gtk_font_name
+gtk.document_font_name: gtk_document_font_name
+gtk.monospace_font_name: gtk_monospace_font_name
+
+! --------------------------------------------
+! -- Colors: Ayu Light
+! --------------------------------------------
+
+! Softer than the Ayu #FAFAFA window background: this uses the Ayu
+! panel/ui grey range, so the bar reads as a warm off-white
+! instead of a stark white, and windows still sit slightly lighter.
+#define color_base03   #F2F3F4
+#define color_base02   #ECEEEF
+#define color_base01   #DDE1E3
+#define color_base00   #6C7680
+#define color_base0    #5C6773
+#define color_base3    #FFFFFF
+
+#define color_yellow   #F2AE49
+#define color_orange   #F08437
+#define color_red      #FC4138
+#define color_magenta  #A37ACC
+#define color_violet   #9C6EAF
+#define color_blue     #4DADD4
+#define color_cyan     #4CBF99
+#define color_green    #86B300
+#define color_brown    #F2AE49
+#define color_ltblue   #59C2FF
+#define color_ltgreen  #AAD94C
+#define color_ltyellow #FFB454
+#define color_ltcyan   #95E6CB
+
+! --------------------------------------------
+! -- Components
+! --------------------------------------------
+
+#include "/usr/share/regolith-look/lascaille/i3xrocks"
+#include "/usr/share/regolith-look/lascaille/wm"
+#include "/usr/share/regolith-look/lascaille/gnome-terminal"
+
+! --------------------------------------------
+! -- Contrast + user accent overrides
+! --------------------------------------------
+
+wm.bar.separator.color: color_base01
+
+! i3xrocks light/dark switch box: dark on the light bar.
+i3xrocks.theme-box.color: #1F2430
+
+wm.bar.workspace.focused.text.color: #1F2430
+wm.bar.workspace.active.text.color: #1F2430
+wm.bar.workspace.inactive.text.color: #5C6773
+
+wm.client.focused.color.text: #1F2430
+wm.client.focused.color.background: color_orange
+wm.client.focused.color.border: color_orange
+wm.client.focused.color.child_border: color_orange
+
+wm.client.focused_inactive.color.border: color_base01
+wm.client.focused_inactive.color.child_border: color_base01
+wm.client.unfocused.color.border: color_base01
+wm.client.unfocused.color.child_border: color_base01
+
+wm.client.urgent.color.border: color_red
+wm.client.urgent.color.child_border: color_red
+
+! Terminal: soft off-white background but a proper dark ANSI black.
+gnome.terminal.background-color: #F8F9FA
+gnome.terminal.foreground-color: #5C6773
+gnome.terminal.color0: #1F2430
+gnome.terminal.color7: #5C6773
+gnome.terminal.color8: #6C7680
+gnome.terminal.color15: #FFFFFF
+
+! --------------------------------------------
+! -- Loader
+! --------------------------------------------
+
+regolith.look.loader: /usr/share/regolith-look/default_loader.sh

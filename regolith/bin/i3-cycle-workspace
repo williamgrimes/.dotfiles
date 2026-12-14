@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Cycle through existing i3 workspaces without wrapping at the ends.
+
+At the first/last workspace the command is a no-op, instead of jumping back
+to the other end like i3's built-in `workspace next`/`workspace prev`.
+"""
+
+import argparse
+import sys
+
+import i3ipc
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("direction", choices=("next", "prev"))
+    parser.add_argument(
+        "-o",
+        "--on-output",
+        action="store_true",
+        help="only consider workspaces on the currently focused output",
+    )
+    args = parser.parse_args()
+
+    i3 = i3ipc.Connection()
+    workspaces = i3.get_workspaces()
+
+    current = next((w for w in workspaces if w.focused), None)
+    if current is None:
+        return 1
+
+    candidates = [w for w in workspaces if w.num >= 0]
+    if args.on_output:
+        candidates = [w for w in candidates if w.output == current.output]
+
+    numbers = sorted({w.num for w in candidates})
+    if current.num not in numbers:
+        return 0
+
+    index = numbers.index(current.num)
+    target = index + (1 if args.direction == "next" else -1)
+
+    if 0 <= target < len(numbers):
+        i3.command(f"workspace number {numbers[target]}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

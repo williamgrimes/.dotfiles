@@ -1,0 +1,12 @@
+# Fine-grained brightness control (3% steps) for the Wayland session.
+# Wayland counterpart of ~/.config/regolith3/i3/config.d/55_brightness-keys:
+# the same helper is used, and it shows the avizo OSD instead of the
+# gnome-flashback one. The stock sway bindings in
+# /usr/share/regolith/sway/config.d/65_media_keybindings are removed first so
+# there is exactly one binding per key.
+
+unbindsym --locked XF86MonBrightnessUp
+unbindsym --locked XF86MonBrightnessDown
+
+bindsym --locked XF86MonBrightnessUp   exec --no-startup-id $HOME/.dotfiles/regolith/bin/brightness-step +3
+bindsym --locked XF86MonBrightnessDown exec --no-startup-id $HOME/.dotfiles/regolith/bin/brightness-step -3

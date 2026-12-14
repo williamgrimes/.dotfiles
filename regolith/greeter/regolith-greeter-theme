@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Root helper: keep the LightDM GTK greeter in the same light/dark mode as
+# the desktop session.
+#
+# Installed to /usr/local/bin/regolith-greeter-theme by
+# install-greeter-theme-sync. Not meant to be run directly as a normal user
+# (the installed sudoers rule only allows this exact script).
+#
+# The login background comes from regolith.wallpaper.file in the selected
+# look's root file under ~/.config/regolith3/looks/, so wallpaper is only
+# defined in one place.
+set -euo pipefail
+
+MODE="${1:-}"
+case "$MODE" in
+    dark)
+        THEME=Ayu-Mirage-Dark
+        ICONS=Papirus-Dark
+        LOOK=dark-look
+        ;;
+    light)
+        THEME=Ayu
+        ICONS=Papirus-Light
+        LOOK=light-look
+        ;;
+    *)
+        echo "usage: ${0##*/} dark|light" >&2
+        exit 2
+        ;;
+esac
+
+if [[ $EUID -ne 0 ]]; then
+    echo "${0##*/}: must be run as root" >&2
+    exit 1
+fi
+
+# The desktop user whose look files define the greeter theme. When invoked
+# through sudo, SUDO_USER is that user; when run directly by root from the
+# installer, allow it to be passed in the environment.
+SESSION_USER="${SUDO_USER:-${SESSION_USER:-}}"
+if [[ -z $SESSION_USER || $SESSION_USER == root ]]; then
+    echo "${0##*/}: cannot determine the desktop user (set SESSION_USER)" >&2
+    exit 1
+fi
+USER_HOME="$(getent passwd "$SESSION_USER" | cut -d: -f6)"
+if [[ -z ${USER_HOME:-} ]]; then
+    echo "${0##*/}: cannot determine home directory for $SESSION_USER" >&2
+    exit 1
+fi
+
+LOOK_ROOT="$USER_HOME/.config/regolith3/looks/$LOOK/root"
+if [[ ! -r $LOOK_ROOT ]]; then
+    LOOK_ROOT="/usr/share/regolith-look/$LOOK/root"
+fi
+if [[ ! -r $LOOK_ROOT ]]; then
+    echo "${0##*/}: cannot read look definition for $LOOK" >&2
+    exit 1
+fi
+
+BG="$(sed -n 's/^regolith\.wallpaper\.file:[[:space:]]*//p' "$LOOK_ROOT" | tail -n1)"
+BG="${BG/#\~/$USER_HOME}"
+
+# Reject anything that is not a plain absolute path, so a malformed look file
+# cannot inject extra lines into the greeter config.
+if [[ -z $BG ]] || [[ $BG != /* ]] || [[ $BG == *$'\n'* ]] || [[ $BG == *$'\r'* ]]; then
+    echo "${0##*/}: invalid regolith.wallpaper.file in $LOOK_ROOT" >&2
+    exit 1
+fi
+
+BG="$(realpath -e -- "$BG" 2>/dev/null || true)"
+if [[ -z $BG ]] || [[ ! -f $BG ]]; then
+    echo "${0##*/}: wallpaper not found (see $LOOK_ROOT)" >&2
+    exit 1
+fi
+
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<EOF
+# Managed by /usr/local/bin/regolith-greeter-theme -- do not edit by hand.
+[greeter]
+theme-name=$THEME
+icon-theme-name=$ICONS
+background=$BG
+user-background=false
+font-name=Bitstream Vera Sans 11
+xft-antialias=true
+xft-dpi=96
+xft-hintstyle=slight
+xft-rgba=rgb
+indicators=~host;~spacer;~clock;~spacer;~layout;~session;~a11y;~power;
+clock-format=%d %b, %H:%M
+EOF
+
+echo "LightDM greeter set to $MODE ($THEME, wallpaper=$BG)"

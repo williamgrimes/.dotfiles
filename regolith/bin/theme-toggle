@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Toggle the Regolith/Ayu light-dark system theme.
+#
+# Usage: theme-toggle [dark|light|toggle]
+#
+# Terminal palettes are handled by kitty-theme-follow.sh, which watches
+# org.gnome.desktop.interface and reacts to the color-scheme/gtk-theme change.
+#
+# Wallpaper and lock-screen wallpaper are defined by each look's root file
+# under ~/.config/regolith3/looks/<look>/, which regolith-look set applies.
+set -euo pipefail
+
+# Names of the user looks under ~/.config/regolith3/looks/.
+LOOK_DARK=dark-look
+LOOK_LIGHT=light-look
+
+MODE="${1:-toggle}"
+# Regolith exposes look settings through Xresources on X11 and through the
+# trawl resource store on Wayland; pick the matching getter.
+resource() {
+    if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]] && command -v trawlcat >/dev/null 2>&1; then
+        trawlcat "$@" 2>/dev/null
+    else
+        xrescat "$@" 2>/dev/null
+    fi
+}
+CURRENT="$(resource regolith.look || true)"
+
+if [[ "$MODE" == "toggle" ]]; then
+    if [[ "$CURRENT" == "$LOOK_LIGHT" ]]; then
+        MODE=dark
+    else
+        MODE=light
+    fi
+fi
+
+case "$MODE" in
+    dark)
+        SCHEME=prefer-dark
+        LOOK=$LOOK_DARK
+        ;;
+    light)
+        SCHEME=prefer-light
+        LOOK=$LOOK_LIGHT
+        ;;
+    *)
+        echo "Usage: ${0##*/} [dark|light|toggle]" >&2
+        exit 2
+        ;;
+esac
+
+# Tell GTK/libadwaita which mode to use. This also wakes the terminal watcher.
+gsettings set org.gnome.desktop.interface color-scheme "$SCHEME"
+
+# Point the Wayland bar at the matching i3status-rs theme before the look
+# below reloads sway (which restarts the bar and picks up the new colours).
+BAR_THEME="$HOME/.config/regolith3/i3status-rust/theme.toml"
+if [[ "$MODE" == "light" ]]; then
+    ln -sfn theme-light.toml "$BAR_THEME"
+else
+    ln -sfn theme-dark.toml "$BAR_THEME"
+fi
+
+# Apply the Regolith look: GTK/icon themes, bar, borders, wallpaper,
+# ilia, and the GNOME Terminal profile.
+regolith-look set "$LOOK"
+
+# regolith-look leaves the previously selected look commented out above the
+# new active entry. Drop that bookkeeping line so Xresources stays tidy.
+sed -i '/^!regolith\.look\.path/d' "$HOME/.config/regolith3/Xresources"
+
+# Keep the LightDM login screen in the same mode. This needs the optional
+# root helper from ~/.dotfiles/regolith/greeter/install-greeter-theme-sync; without it the
+# call quietly does nothing.
+if [[ -x /usr/local/bin/regolith-greeter-theme ]]; then
+    sudo -n /usr/local/bin/regolith-greeter-theme "$MODE" >/dev/null 2>&1 || true
+fi
+
+# Safety net: the terminal watcher is normally already running.
+systemctl --user start kitty-theme-follow.service 2>/dev/null || true
+
+logger -t theme-toggle "switched to $MODE (look=$LOOK, scheme=$SCHEME)"

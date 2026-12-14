@@ -1,0 +1,19 @@
+# Local overrides; stock workspace bindings live in
+# /usr/share/regolith/common/config.d/30_navigation
+#
+# Workspace cycling stops at the first/last workspace instead of wrapping.
+# The stock bindings are disabled in ~/.config/regolith3/Xresources.
+
+# Global next/prev
+bindsym $mod+Tab        exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace next
+bindsym $mod+$alt+Right exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace next
+bindsym $mod+Shift+Tab  exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace prev
+bindsym $mod+$alt+Left  exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace prev
+
+# Per-output next/prev
+bindsym $mod+Ctrl+Tab       exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace --on-output next
+bindsym $mod+Ctrl+l         exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace --on-output next
+bindsym $mod+Ctrl+Right     exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace --on-output next
+bindsym $mod+Ctrl+Shift+Tab exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace --on-output prev
+bindsym $mod+Ctrl+h         exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace --on-output prev
+bindsym $mod+Ctrl+Left      exec --no-startup-id $HOME/.dotfiles/regolith/bin/i3-cycle-workspace --on-output prev

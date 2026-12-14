@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# i3xrocks block: a small light/dark theme switch box.
+#
+# Left-click runs theme-toggle, exactly like Super+Shift+D. The box is
+# light on the dark bar and dark on the light bar; its colour comes from
+# the i3xrocks.theme-box.color Xresource defined in each Regolith look.
+set -euo pipefail
+
+SELF_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+
+BUTTON="${button:-${BLOCK_BUTTON:-}}"
+if [[ "$BUTTON" == "1" ]]; then
+    # Detach: theme-toggle runs `regolith-look set`, which restarts i3 and
+    # would otherwise kill this block mid-toggle.
+    setsid "${SELF_DIR}/theme-toggle" >/dev/null 2>&1 &
+fi
+
+# Regolith exposes look settings through Xresources on X11 and through the
+# trawl resource store on Wayland; pick the matching getter.
+resource() {
+    if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]] && command -v trawlcat >/dev/null 2>&1; then
+        trawlcat "$@" 2>/dev/null
+    else
+        xrescat "$@" 2>/dev/null
+    fi
+}
+
+COLOUR="$(resource i3xrocks.theme-box.color '#E6E1CF')"
+
+# Two non-breaking spaces on a background: a small solid square that does not
+# depend on a glyph being available in the bar font. The size attribute keeps
+# it shorter than the full bar height.
+printf '<span background="%s" size="9216">\u00a0\u00a0</span>\n' "$COLOUR"

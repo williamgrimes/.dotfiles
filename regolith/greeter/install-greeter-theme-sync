@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# One-time installer: makes the LightDM greeter follow theme-toggle.
+#
+#   sudo ~/.dotfiles/regolith/greeter/install-greeter-theme-sync
+#
+# This installs /usr/local/bin/regolith-greeter-theme (root-owned) and adds a
+# sudoers rule so theme-toggle can update the greeter without a password.
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+    echo "Run me with sudo: sudo ${0/#$HOME/~}" >&2
+    exit 1
+fi
+
+SELF_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+SRC="$SELF_DIR/regolith-greeter-theme"
+
+if [[ ! -f "$SRC" ]]; then
+    echo "Missing helper script: $SRC" >&2
+    exit 1
+fi
+SESSION_USER="${SUDO_USER:-}"
+if [[ -z $SESSION_USER || $SESSION_USER == root ]]; then
+    echo "Run this with sudo as the desktop user, or set SESSION_USER." >&2
+    exit 1
+fi
+if ! id "$SESSION_USER" >/dev/null 2>&1; then
+    echo "User '$SESSION_USER' not found." >&2
+    exit 1
+fi
+USER_HOME="$(getent passwd "$SESSION_USER" | cut -d: -f6)"
+
+install -o root -g root -m 0755 "$SRC" /usr/local/bin/regolith-greeter-theme
+
+cat > /etc/sudoers.d/regolith-greeter-theme <<EOF
+# Allow the desktop session to update the LightDM greeter theme.
+$SESSION_USER ALL=(root) NOPASSWD: /usr/local/bin/regolith-greeter-theme
+EOF
+chmod 0440 /etc/sudoers.d/regolith-greeter-theme
+
+if ! visudo -cf /etc/sudoers.d/regolith-greeter-theme; then
+    echo "Removing invalid sudoers file" >&2
+    rm -f /etc/sudoers.d/regolith-greeter-theme
+    exit 1
+fi
+
+# Apply the mode the desktop is currently using, if we can detect it.
+detect_mode() {
+    local look="" bus="unix:path=/run/user/$(id -u "$SESSION_USER")/bus"
+    # Wayland: ask the per-user trawl resource store.
+    if command -v trawlcat >/dev/null 2>&1; then
+        look="$(sudo -u "$SESSION_USER" DBUS_SESSION_BUS_ADDRESS="$bus" \
+            trawlcat regolith.look 2>/dev/null || true)"
+    fi
+    # X11 fallback.
+    if [[ -z $look ]] && command -v xrescat >/dev/null 2>&1; then
+        look="$(sudo -u "$SESSION_USER" DISPLAY=:0 XAUTHORITY="$USER_HOME/.Xauthority" \
+            xrescat regolith.look 2>/dev/null || true)"
+    fi
+    # Last resort: the bar theme symlink switches in lockstep with the look.
+    if [[ -z $look && -L $USER_HOME/.config/regolith3/i3status-rust/theme.toml ]]; then
+        case "$(readlink -f "$USER_HOME/.config/regolith3/i3status-rust/theme.toml")" in
+            *theme-light.toml) look=light-look ;;
+            *theme-dark.toml)  look=dark-look ;;
+        esac
+    fi
+    if [[ $look == light-look ]]; then echo light; else echo dark; fi
+}
+MODE="$(detect_mode)"
+SESSION_USER="$SESSION_USER" /usr/local/bin/regolith-greeter-theme "$MODE"
+
+echo
+echo "Done. The greeter will now follow theme-toggle ($MODE applied now)."

@@ -1,0 +1,31 @@
+wm.bar.position: bottom
+wm.bar.separatorchar: |
+
+i3xrocks.date.format2: [%Y-%m-%d] [%H:%M:%S]
+i3xrocks.time.interval: 1
+i3xrocks.weather.location: Freiburg
+
+wm.bar.font: BitstreamVeraSansMono Nerd Font 12
+wm.font: BitstreamVeraSansMono Nerd Font 12
+i3xrocks.value.font: BitstreamVeraSansMono Nerd Font 12
+
+!! OVERRIDES
+! Workspace cycling is handled by ~/.dotfiles/regolith/bin/i3-cycle-workspace,
+! which stops at the first/last workspace instead of wrapping around.
+! Park the stock bindings on unused F-keys so the WM does not see duplicate
+! keybindings (setting them all to "none" collides, because "none" is keysym 0).
+wm.binding.ws_next: F28
+wm.binding.ws_next2: F29
+wm.binding.ws_next_on_output: F30
+wm.binding.ws_next_on_output2: F31
+wm.binding.ws_prev: F32
+wm.binding.ws_prev2: F33
+wm.binding.ws_prev_on_output: F34
+wm.binding.ws_prev_on_output2: F35
+
+! Terminal programs (used by Regolith launchers and other tooling).
+wm.program.terminal: /usr/bin/kitty
+! Park the stock $mod+Return terminal launcher on an unused key; Super+Enter
+! is bound to the full-screen dropdown in the sway/i3 config.d directory.
+! (F36 is not a valid keysym, so use F27, which nothing else binds.)
+wm.binding.terminal: F27

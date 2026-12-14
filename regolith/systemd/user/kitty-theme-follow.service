@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep terminal palettes in sync with the GNOME light/dark preference
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.dotfiles/bin/kitty-theme-follow.sh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

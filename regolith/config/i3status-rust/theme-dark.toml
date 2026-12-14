@@ -1,0 +1,7 @@
+# i3status-rs theme for the dark Regolith look (Ayu Mirage).
+# Keep in sync with ~/.config/regolith3/looks/dark-look/root.
+idle_fg = "#CBCCC6"
+info_fg = "#CBCCC6"
+good_fg = "#BAE67E"
+warning_fg = "#FFA759"
+critical_fg = "#FF3333"

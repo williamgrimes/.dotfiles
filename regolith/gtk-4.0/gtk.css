@@ -1,0 +1,25 @@
+/* Regolith accent override for GTK4 / libadwaita apps.
+ *
+ * GNOME 46 (libadwaita 1.5) has no accent-color setting, so the selection
+ * accent is defined here instead. The colour matches the focused-window
+ * orange of the dark-look Regolith look (#FFA759).
+ *
+ * libadwaita paints list/grid selections as a 25% tint of the accent, which
+ * over a dark background reads as brown, so selected rows use the solid
+ * accent here with the same dark text as the i3 title bar. */
+@define-color accent_color #FFA759;
+@define-color accent_bg_color #FFA759;
+@define-color accent_fg_color #1F2430;
+
+@define-color theme_selected_bg_color #FFA759;
+@define-color theme_selected_fg_color #1F2430;
+
+row:selected,
+gridview > child:selected,
+row.activatable:selected:hover,
+row.activatable:selected:active,
+gridview > child.activatable:selected:hover,
+gridview > child.activatable:selected:active {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}

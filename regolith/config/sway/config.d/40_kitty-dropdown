@@ -1,0 +1,10 @@
+# Full-screen Kitty dropdown (Quake-style), toggled with Super+Enter.
+# Wayland counterpart of ~/.config/regolith3/i3/config.d/40_kitty-dropdown.
+# Kitty's --class also sets the Wayland app_id, so the rule matches app_id.
+for_window [app_id="kitty-dropdown"] floating enable, border none, resize set 100 ppt 100 ppt, move position 0 0, move scratchpad
+
+bindsym $mod+Return exec --no-startup-id $HOME/.dotfiles/bin/kitty-dropdown
+
+# Pre-launch the hidden dropdown so the first Super+Enter is instant.
+# --hidden spawns only if it is not already running (safe across sway restarts).
+exec --no-startup-id $HOME/.dotfiles/bin/kitty-dropdown --hidden
