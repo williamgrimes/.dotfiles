@@ -1,7 +1,7 @@
 wm.bar.position: bottom
 wm.bar.separatorchar: |
 
-i3xrocks.date.format2: [%Y-%m-%d] [%H:%M:%S]
+i3xrocks.date.format2: %Y-%m-%d %H:%M
 i3xrocks.time.interval: 1
 i3xrocks.weather.location: Freiburg
 

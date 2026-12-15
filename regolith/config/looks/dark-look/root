@@ -71,7 +71,8 @@ gtk.monospace_font_name: gtk_monospace_font_name
 ! -- User accent overrides
 ! --------------------------------------------
 
-wm.bar.separator.color: color_base3
+! Subtle separator on the dark bar.
+wm.bar.separator.color: #5C6773
 
 wm.bar.workspace.focused.text.color: color_base03
 wm.bar.workspace.active.text.color: color_base03

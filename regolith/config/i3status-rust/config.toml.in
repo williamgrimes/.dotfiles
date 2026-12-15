@@ -10,8 +10,8 @@ icons = "awesome4"
 [[block]]
 block = "focused_window"
 [block.format]
-full = " $title.str(max_w:21) |"
-short = " $title.str(max_w:10) |"
+full = " $title.str(max_w:21)"
+short = " $title.str(max_w:10)"
 
 # Current weather. The location, wttr.in format and units come from the
 # i3xrocks.weather.* resources.
@@ -45,16 +45,6 @@ block = "net"
 block = "cpu"
 interval = 5
 format = " $icon $utilization.eng(w:2) "
-
-[[block]]
-block = "disk_space"
-path = "/"
-info_type = "available"
-alert_unit = "GB"
-interval = 20
-warning = 20.0
-alert = 10.0
-format = " $icon $available.eng(w:2) "
 
 [[block]]
 block = "memory"
@@ -91,26 +81,14 @@ driver = "pulseaudio"
 button = "left"
 cmd = "regolith-control-center sound"
 
-# Date and time: the time follows Settings > Date & Time > Time Format
-# (12h/24h), and the Xresource i3xrocks.date.format2 (a date(1) format)
-# replaces both when it is set.
-[[block]]
-block = "custom"
-command = "/usr/libexec/i3status-rs/regolith-bar-time date '%a-%d/%m/%y'"
-json = true
-hide_when_empty = true
-interval = 5
-format = "\uf073 $text.pango-str()"
-[[block.click]]
-button = "left"
-cmd = "regolith-control-center datetime"
-
+# Date and time in the format from the Xresource i3xrocks.date.format2
+# (a date(1) format).
 [[block]]
 block = "custom"
 command = "/usr/libexec/i3status-rs/regolith-bar-time time"
 json = true
 interval = 5
-format = "$icon $text.pango-str()"
+format = " $text.pango-str() "
 [[block.click]]
 button = "left"
 cmd = "regolith-control-center datetime"
