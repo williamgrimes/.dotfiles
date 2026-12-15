@@ -26,7 +26,7 @@ WANT=()
 SKIP=()
 WANT_GREETER=0
 
-COMPONENTS=(xresources looks i3 common-wm sway flags bar gtk dconf systemd)
+COMPONENTS=(xresources looks i3 common-wm sway flags bar gtk dconf systemd session-sway)
 DESCRIPTIONS=(
   "xresources   link Xresources.d and write the machine-local Xresources stub"
   "looks        link the dark-look and light-look definitions and wallpapers"
@@ -38,6 +38,7 @@ DESCRIPTIONS=(
   "gtk          link the libadwaita accent override"
   "dconf        load curated GNOME dconf keys (input, pointer, idle, power)"
   "systemd      link and enable the user unit(s)"
+  "session-sway put the sway --unsupported-gpu shim on the session's PATH"
   "greeter      install the LightDM greeter sync helper (needs sudo)"
 )
 
@@ -260,6 +261,20 @@ install_systemd() {
     "$SYSTEMD_USER/kitty-theme-follow.service" file
   do_run systemctl --user daemon-reload
   do_run systemctl --user enable kitty-theme-follow.service
+}
+
+install_session-sway() {
+  say "session-sway:"
+  local shim="$REPO_DIR/session-bin/sway"
+  if [[ -x $shim ]]; then
+    say "  ok (executable): $shim"
+  else
+    say "  chmod +x: $shim"
+    ((DRY)) || chmod 0755 "$shim"
+  fi
+  ensure_link "$REPO_DIR/systemd/user/regolith-wayland.service.d/10-unsupported-gpu.conf" \
+    "$SYSTEMD_USER/regolith-wayland.service.d/10-unsupported-gpu.conf" file
+  do_run systemctl --user daemon-reload
 }
 
 install_greeter() {

@@ -31,8 +31,9 @@ regolith/
 │       ├── theme-dark.toml
 │       └── theme-light.toml
 ├── bin/                          # called by repo path, not ~/.local/bin
+├── session-bin/sway              # sway shim: adds --unsupported-gpu (NVIDIA)
 ├── greeter/                      # LightDM greeter sync (optional, sudo)
-├── systemd/user/                 # user units
+├── systemd/user/                 # user units and session drop-ins
 ├── dconf/*.ini                   # curated GNOME keys
 ├── gtk-4.0/gtk.css               # libadwaita accent override
 └── wallpapers/{dark,light}-look.jpg
@@ -72,6 +73,7 @@ Then clone and import only what you want. Components are:
 | `gtk`        | links the libadwaita accent override |
 | `dconf`      | loads input-sources, pointer, idle, and power keys |
 | `systemd`    | links and enables `kitty-theme-follow.service` |
+| `session-sway` | links the Wayland session drop-in that puts the `--unsupported-gpu` sway shim on the session's `PATH` |
 | `greeter`    | installs the LightDM greeter sync helper (sudo) |
 
 ```bash
@@ -135,6 +137,13 @@ fish_add_path ~/.dotfiles/regolith/bin
 - Wallpapers are JPEG conversions (q90, 1920×1072) of the originals.
 - Look roots use `~/.dotfiles/...` paths; the Regolith look loader expands
   `~`.
+- `session-bin/sway` exists only to append `--unsupported-gpu`: sway aborts on
+  NVIDIA's driver stack (open or proprietary — neither is Nouveau) at
+  `server.c:163`, before it reads `/etc/regolith/sway/config`. The drop-in in
+  `systemd/user/regolith-wayland.service.d/` puts that directory first on the
+  session's `PATH` instead of overriding `ExecStart`, so the arguments
+  `regolith-session-wayland` passes survive; the repo path inside it is
+  hardcoded, as in the sway overrides. Upstream disclaims this configuration.
 - `theme-toggle` calls the installed `/usr/local/bin/regolith-greeter-theme`
   (installed by `install.sh --greeter`); it silently skips if absent.
 - Brightness keys are only overridden in sway

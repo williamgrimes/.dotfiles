@@ -1,0 +1,25 @@
+#!/bin/sh
+# Sway refuses to start when NVIDIA's driver stack is in use -- both the
+# proprietary modules and nvidia-open, since neither is Nouveau -- unless it is
+# launched with --unsupported-gpu:
+#
+#   [ERROR] [sway/server.c:163] !!! Proprietary Nvidia drivers are in use !!!
+#   [ERROR] [sway/server.c:175] launch with --unsupported-gpu and DO NOT report issues.
+#
+# Regolith's Wayland session unit puts this directory first on PATH (see
+# systemd/user/regolith-wayland.service.d/10-unsupported-gpu.conf), so every
+# invocation of `sway` from that session gets the flag while keeping the
+# arguments the caller passed -- notably `--config /etc/regolith/sway/config`.
+#
+# This is the configuration sway upstream explicitly disclaims: expect possible
+# tearing and rendering quirks, and do not file sway bugs from it.
+set -eu
+
+real=/usr/bin/sway
+if [ ! -x "$real" ]; then
+	echo "session-bin/sway: $real not found; is sway installed?" >&2
+	exit 127
+fi
+
+# exec on the absolute path, so this shim cannot re-enter itself.
+exec "$real" --unsupported-gpu "$@"
