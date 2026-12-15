@@ -1,10 +1,6 @@
 # Local overrides; stock workspace bindings live in
 # /usr/share/regolith/common/config.d/30_navigation
 #
-# Loaded by both sessions: this lives in common-wm/config.d, not in either
-# session's own config.d directory. The bindings are the same commands in
-# i3 and sway.
-#
 # Workspace cycling stops at the first/last workspace instead of wrapping.
 # The stock bindings are disabled in ~/.config/regolith3/Xresources.
 

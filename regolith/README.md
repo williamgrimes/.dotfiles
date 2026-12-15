@@ -1,18 +1,12 @@
-# Regolith settings (Regolith 3 / Ubuntu 26.04, X11 + Wayland)
+# Regolith settings (Regolith 3 / Ubuntu 26.04, Wayland)
 
-Portable Regolith desktop settings: i3 and sway window-manager overrides plus
-the keybindings both sessions run, the `dark-look` / `light-look` looks, the
-i3status-rs bar, theme scripts, and a few curated GNOME keys.
+Portable Regolith Wayland desktop settings: sway window-manager overrides, the
+`dark-look` / `light-look` looks, the i3status-rs bar, theme scripts, and a few
+curated GNOME keys.
 
 The repo is the source of truth. `install.sh` symlinks the portable pieces
 into `~/.config/regolith3`, so editing them here takes effect on the next
 session reload. Only machine-local files are generated and never committed.
-
-Both sessions read one config tree, so anything they run identically belongs
-in `common-wm/config.d`; only the real differences (the dropdown's window
-rule, the brightness keys, the bar) live in `i3/` and `sway/`. The X11 bar
-(i3xrocks) and the gnome-flashback units are still not included — the X11
-session runs Regolith's default bar.
 
 ## Layout
 
@@ -23,17 +17,14 @@ regolith/
 │   ├── Xresources.d/10_user      # stable wm.* / i3xrocks.* keys
 │   ├── flags/                    # FTUE flags (tour already seen)
 │   ├── looks/{dark,light}-look/root
-│   ├── common-wm/config.d/       # keybindings both sessions run
-│   ├── i3/config.d/              # dropdown (X11)
-│   ├── sway/config.d/            # dropdown, brightness keys (Wayland)
+│   ├── sway/config.d/            # dropdown, theme toggle, brightness, workspaces
 │   └── i3status-rust/
 │       ├── config.toml.in        # @HOME@ placeholders, rendered on install
 │       ├── theme-dark.toml
 │       └── theme-light.toml
 ├── bin/                          # called by repo path, not ~/.local/bin
-├── session-bin/sway              # sway shim: adds --unsupported-gpu (NVIDIA)
 ├── greeter/                      # LightDM greeter sync (optional, sudo)
-├── systemd/user/                 # user units and session drop-ins
+├── systemd/user/                 # user units
 ├── dconf/*.ini                   # curated GNOME keys
 ├── gtk-4.0/gtk.css               # libadwaita accent override
 └── wallpapers/{dark,light}-look.jpg
@@ -65,15 +56,12 @@ Then clone and import only what you want. Components are:
 |--------------|--------------|
 | `xresources` | links `Xresources.d` and writes the local `Xresources` stub |
 | `looks`      | links `dark-look` / `light-look` and their wallpapers |
-| `i3`         | links the i3 `config.d` overrides (dropdown) |
-| `common-wm`  | links the `config.d` overrides both sessions load (workspaces, theme toggle) |
-| `sway`       | links the sway `config.d` overrides (dropdown, brightness keys) |
+| `sway`       | links the sway `config.d` overrides (dropdown, brightness keys, workspaces, theme toggle) |
 | `flags`      | links the FTUE flags (stops the tour reappearing) |
 | `bar`        | links the bar themes and renders `config.toml` |
 | `gtk`        | links the libadwaita accent override |
 | `dconf`      | loads input-sources, pointer, idle, and power keys |
 | `systemd`    | links and enables `kitty-theme-follow.service` |
-| `session-sway` | links the Wayland session drop-in that puts the `--unsupported-gpu` sway shim on the session's `PATH` |
 | `greeter`    | installs the LightDM greeter sync helper (sudo) |
 
 ```bash
@@ -84,8 +72,8 @@ git clone git@github.com:williamgrimes/.dotfiles.git ~/.dotfiles
 ~/.dotfiles/regolith/install.sh --all
 
 # or pick:
-~/.dotfiles/regolith/install.sh --link xresources looks i3 common-wm bar
-~/.dotfiles/regolith/install.sh --copy sway flags
+~/.dotfiles/regolith/install.sh --link xresources looks sway bar
+~/.dotfiles/regolith/install.sh --copy flags
 
 # optional pieces
 ~/.dotfiles/regolith/install.sh --greeter
@@ -96,8 +84,7 @@ sudo ~/.dotfiles/regolith/bin/papirus-orange   # orange Papirus folders
 snapshots a component into place if you want to edit it independently.
 Existing paths are moved aside as `<path>.bak-YYYYMMDDHHMMSS`.
 
-Then log out and back in (or `swaymsg reload` / `i3-msg restart`), and select
-a look:
+Then log out and back in (or `swaymsg reload`), and select a look:
 
 ```bash
 regolith-look set dark-look     # or light-look
@@ -126,8 +113,8 @@ fish_add_path ~/.dotfiles/regolith/bin
 ## Deliberately excluded
 
 - `kanshi/` and `monitors.xml` — per-machine display layout.
-- i3xrocks blocklet config and gnome-flashback units — the X11 session runs
-  Regolith's default bar and desktop integration.
+- X11/i3 session config, i3xrocks blocklet config, and gnome-flashback units —
+  this repo targets the Wayland/sway session.
 - `Xresources.bak-*`, `*.pre-wayland`, disabled configs.
 - Touchpad speed and other device-dependent values.
 - LightDM autologin / session choice.
@@ -137,16 +124,5 @@ fish_add_path ~/.dotfiles/regolith/bin
 - Wallpapers are JPEG conversions (q90, 1920×1072) of the originals.
 - Look roots use `~/.dotfiles/...` paths; the Regolith look loader expands
   `~`.
-- `session-bin/sway` exists only to append `--unsupported-gpu`: sway aborts on
-  NVIDIA's driver stack (open or proprietary — neither is Nouveau) at
-  `server.c:163`, before it reads `/etc/regolith/sway/config`. The drop-in in
-  `systemd/user/regolith-wayland.service.d/` puts that directory first on the
-  session's `PATH` instead of overriding `ExecStart`, so the arguments
-  `regolith-session-wayland` passes survive; the repo path inside it is
-  hardcoded, as in the sway overrides. Upstream disclaims this configuration.
 - `theme-toggle` calls the installed `/usr/local/bin/regolith-greeter-theme`
   (installed by `install.sh --greeter`); it silently skips if absent.
-- Brightness keys are only overridden in sway
-  (`config/sway/config.d/55_brightness-keys`); i3 still uses Regolith's stock
-  binding. Porting it needs the stock binding parked in `Xresources` first,
-  because i3 reports duplicate keybindings where sway just takes the last one.

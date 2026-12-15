@@ -26,6 +26,6 @@ wm.binding.ws_prev_on_output2: F35
 ! Terminal programs (used by Regolith launchers and other tooling).
 wm.program.terminal: /usr/bin/kitty
 ! Park the stock $mod+Return terminal launcher on an unused key; Super+Enter
-! is bound to the full-screen dropdown in the sway/i3 config.d directory.
+! is bound to the full-screen dropdown in the sway config.d directory.
 ! (F36 is not a valid keysym, so use F27, which nothing else binds.)
 wm.binding.terminal: F27

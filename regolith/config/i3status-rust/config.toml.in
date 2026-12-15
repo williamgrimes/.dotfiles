@@ -6,15 +6,14 @@ theme = "@HOME@/.config/regolith3/i3status-rust/theme.toml"
 [icons]
 icons = "awesome4"
 
-# Focused window title, leftmost like the X11 session's first bar block.
+# Focused window title, leftmost in the bar.
 [[block]]
 block = "focused_window"
 [block.format]
 full = " $title.str(max_w:21) |"
 short = " $title.str(max_w:10) |"
 
-# The active keyboard layout, updated as soon as it changes, as the
-# keyboard-layout blocklet shows it in the X11 session. A left click opens
+# The active keyboard layout, updated as soon as it changes. A left click opens
 # the keyboard settings, where input sources are added and removed.
 [[block]]
 block = "keyboard_layout"
@@ -28,8 +27,8 @@ format = " \uf11c $layout "
 button = "left"
 cmd = "regolith-control-center keyboard"
 
-# Current weather, like the X11 session's weather blocklet. The location,
-# wttr.in format and units come from the i3xrocks.weather.* resources.
+# Current weather. The location, wttr.in format and units come from the
+# i3xrocks.weather.* resources.
 [[block]]
 block = "custom"
 command = "@HOME@/.dotfiles/regolith/bin/regolith-bar-weather"
@@ -40,8 +39,7 @@ format = " $text.pango-str() "
 button = "left"
 cmd = "@HOME@/.dotfiles/regolith/bin/regolith-bar-weather --click"
 
-# Connected Bluetooth devices, like the X11 session's bluetooth blocklet.
-# Hidden while nothing is connected.
+# Connected Bluetooth devices, hidden while nothing is connected.
 [[block]]
 block = "custom"
 command = "@HOME@/.dotfiles/regolith/bin/regolith-bar-bluetooth"
@@ -56,7 +54,7 @@ cmd = "regolith-control-center bluetooth"
 [[block]]
 block = "net"
 
-# CPU usage, also shown by the X11 session's bar
+# CPU usage
 [[block]]
 block = "cpu"
 interval = 5
@@ -107,9 +105,9 @@ driver = "pulseaudio"
 button = "left"
 cmd = "regolith-control-center sound"
 
-# Date and time, chosen like the X11 session's bar: the time follows
-# Settings > Date & Time > Time Format (12h/24h), and the Xresource
-# i3xrocks.date.format2 (a date(1) format) replaces both when it is set.
+# Date and time: the time follows Settings > Date & Time > Time Format
+# (12h/24h), and the Xresource i3xrocks.date.format2 (a date(1) format)
+# replaces both when it is set.
 [[block]]
 block = "custom"
 command = "/usr/libexec/i3status-rs/regolith-bar-time date '%a-%d/%m/%y'"
@@ -131,10 +129,9 @@ format = "$icon $text.pango-str()"
 button = "left"
 cmd = "regolith-control-center datetime"
 
-# Flat light/dark theme switch, like the X11 session's theme-box block: an
-# accent sun/moon plus the current look's name in the bar's text colour.
-# i3xrocks.theme-box.color (each look defines it) sets the accent. Left click
-# toggles the theme, exactly like Super+Shift+D.
+# Flat light/dark theme switch: an accent sun/moon plus the current look's
+# name in the bar's text colour. i3xrocks.theme-box.color (each look defines
+# it) sets the accent. Left click toggles the theme, exactly like Super+Shift+D.
 [[block]]
 block = "custom"
 command = "@HOME@/.dotfiles/regolith/bin/i3xrocks-theme-box"

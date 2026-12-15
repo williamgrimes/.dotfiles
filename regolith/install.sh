@@ -26,19 +26,16 @@ WANT=()
 SKIP=()
 WANT_GREETER=0
 
-COMPONENTS=(xresources looks i3 common-wm sway flags bar gtk dconf systemd session-sway)
+COMPONENTS=(xresources looks sway flags bar gtk dconf systemd)
 DESCRIPTIONS=(
   "xresources   link Xresources.d and write the machine-local Xresources stub"
   "looks        link the dark-look and light-look definitions and wallpapers"
-  "i3           link the i3 config.d keybindings and dropdown"
-  "common-wm    link the keybindings that both sessions load"
-  "sway         link the sway config.d dropdown and brightness keys"
+  "sway         link the sway config.d keybindings and dropdown"
   "flags        link the Regolith FTUE flags (keeps the tour from reappearing)"
   "bar          link the i3status-rs themes and render config.toml"
   "gtk          link the libadwaita accent override"
   "dconf        load curated GNOME dconf keys (input, pointer, idle, power)"
   "systemd      link and enable the user unit(s)"
-  "session-sway put the sway --unsupported-gpu shim on the session's PATH"
   "greeter      install the LightDM greeter sync helper (needs sudo)"
 )
 
@@ -176,16 +173,6 @@ install_looks() {
   ensure_link "$REPO_DIR/config/looks" "$REGOLITH_CONFIG/looks" dir
 }
 
-install_i3() {
-  say "i3:"
-  ensure_link "$REPO_DIR/config/i3/config.d" "$REGOLITH_CONFIG/i3/config.d" dir
-}
-
-install_common-wm() {
-  say "common-wm:"
-  ensure_link "$REPO_DIR/config/common-wm/config.d" "$REGOLITH_CONFIG/common-wm/config.d" dir
-}
-
 install_sway() {
   say "sway:"
   ensure_link "$REPO_DIR/config/sway/config.d" "$REGOLITH_CONFIG/sway/config.d" dir
@@ -263,20 +250,6 @@ install_systemd() {
   do_run systemctl --user enable kitty-theme-follow.service
 }
 
-install_session-sway() {
-  say "session-sway:"
-  local shim="$REPO_DIR/session-bin/sway"
-  if [[ -x $shim ]]; then
-    say "  ok (executable): $shim"
-  else
-    say "  chmod +x: $shim"
-    ((DRY)) || chmod 0755 "$shim"
-  fi
-  ensure_link "$REPO_DIR/systemd/user/regolith-wayland.service.d/10-unsupported-gpu.conf" \
-    "$SYSTEMD_USER/regolith-wayland.service.d/10-unsupported-gpu.conf" file
-  do_run systemctl --user daemon-reload
-}
-
 install_greeter() {
   say "greeter:"
   say "  run: sudo $REPO_DIR/greeter/install-greeter-theme-sync"
@@ -320,7 +293,7 @@ main() {
   fi
 
   say
-  say "Done. Reload the session with: swaymsg reload (Wayland) or i3-msg restart (X11)."
+  say "Done. Reload the session with: swaymsg reload."
 }
 
 main "$@"
