@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Adjust output volume or microphone mute and show the themed avizo OSD.
+#
+# Usage: volume-step up [step]     raise sink volume (unmutes)
+#        volume-step down [step]   lower sink volume (unmutes)
+#        volume-step mute          toggle sink mute
+#        volume-step mic-mute      toggle default source mute
+#        volume-step show          show current sink volume
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+
+action="${1:-show}"
+step="${2:-5}"
+
+case "$action" in
+    up|down|mute|show) dev_kind=sink; dev='@DEFAULT_SINK@' ;;
+    mic-mute)          dev_kind=source; dev='@DEFAULT_SOURCE@' ;;
+    *)
+        echo "usage: ${0##*/} up [step] | down [step] | mute | mic-mute | show" >&2
+        exit 2
+        ;;
+esac
+
+volume_of() {
+    pactl "get-$dev_kind-volume" "$dev" | head -n 1 | awk '{ print $5 }' | tr -d '%'
+}
+
+muted_of() {
+    pactl "get-$dev_kind-mute" "$dev" | grep -q 'yes' && echo 1 || echo 0
+}
+
+if [[ $action == mic-mute ]]; then
+    pactl set-source-mute "$dev" toggle
+elif [[ $action == mute ]]; then
+    pactl set-sink-mute "$dev" toggle
+elif [[ $action == up || $action == down ]]; then
+    cur="$(volume_of)"
+    if [[ $action == up ]]; then
+        new=$(( cur + step ))
+    else
+        new=$(( cur - step ))
+    fi
+    (( new < 0 )) && new=0
+    (( new > 100 )) && new=100
+    pactl set-sink-mute "$dev" 0
+    pactl set-sink-volume "$dev" "$new%"
+else
+    new=""
+fi
+
+volume="$(volume_of)"
+muted="$(muted_of)"
+
+if [[ $dev_kind == source ]]; then
+    if (( muted )); then
+        icon=mic_muted
+    else
+        icon=mic_unmuted
+    fi
+else
+    if (( muted )); then
+        icon=volume_muted
+    elif (( volume <= 33 )); then
+        icon=volume_low
+    elif (( volume <= 66 )); then
+        icon=volume_medium
+    else
+        icon=volume_high
+    fi
+fi
+
+(( volume > 100 )) && volume=100
+progress="$(awk -v v="$volume" 'BEGIN { printf "%.2f", v / 100 }')"
+
+"$script_dir/osd-show" "$icon" "$progress" || true

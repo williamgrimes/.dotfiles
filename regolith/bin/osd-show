@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Show a themed avizo media-key OSD.
+#
+# Usage: osd-show <icon-name> <progress 0..1>
+#
+# <icon-name> is one of the bright/volume/mic names under
+# ~/.dotfiles/regolith/assets/avizo/{dark,light}/ (without .svg).
+# The palette follows the active Regolith look (Ayu Mirage dark or Ayu light).
+set -euo pipefail
+
+icon="${1:?usage: osd-show <icon-name> <progress>}"
+progress="${2:-0}"
+
+repo="${HOME}/.dotfiles/regolith"
+
+mode=dark
+look=""
+if command -v trawlcat >/dev/null 2>&1; then
+    look="$(trawlcat regolith.look 2>/dev/null || true)"
+elif command -v xrescat >/dev/null 2>&1; then
+    look="$(xrescat regolith.look 2>/dev/null || true)"
+fi
+if [[ $look == light-look ]]; then
+    mode=light
+elif [[ -z $look ]] && command -v gsettings >/dev/null 2>&1; then
+    [[ "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" == "'prefer-light'" ]] && mode=light
+fi
+
+if [[ $mode == light ]]; then
+    # Ayu light: warm off-white panel, slate icon, orange accent.
+    background='rgba(242, 243, 244, 1)'
+    border_color='rgba(240, 132, 55, 0.55)'
+    bar_fg='rgba(240, 132, 55, 1)'
+    bar_bg='rgba(209, 212, 216, 1)'
+else
+    # Ayu Mirage: deep blue-grey panel, warm white icon, orange accent.
+    background='rgba(31, 36, 48, 1)'
+    border_color='rgba(255, 167, 89, 0.55)'
+    bar_fg='rgba(255, 167, 89, 1)'
+    bar_bg='rgba(58, 65, 82, 1)'
+fi
+
+icon_file="$repo/assets/avizo/$mode/$icon.svg"
+if [[ ! -f $icon_file ]]; then
+    echo "osd-show: no such icon: $icon ($mode)" >&2
+    exit 1
+fi
+
+exec avizo-client \
+    --image-path="$icon_file" \
+    --progress="$progress" \
+    --background="$background" \
+    --border-color="$border_color" \
+    --bar-fg-color="$bar_fg" \
+    --bar-bg-color="$bar_bg" \
+    --focused-output --monitor=-1 >/dev/null 2>&1

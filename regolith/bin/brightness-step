@@ -2,10 +2,11 @@
 # Adjust screen brightness by a whole-number percentage step, in raw units so
 # the very bottom of the range (below 1%) is reachable.
 # X11: uses the native gnome-flashback OSD (the same one gsd uses for volume).
-# Wayland: uses avizo, the OSD of the Regolith sway media keys.
+# Wayland: uses avizo with the themed Ayu OSD.
 # Usage: brightness-step +3   |   brightness-step -3
 set -euo pipefail
 
+script_dir="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 delta="${1:-3}"
 
 case "$delta" in
@@ -40,8 +41,7 @@ if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]] && command -v avizo-client >/dev/n
     else
         image=brightness_high
     fi
-    avizo-client --image-resource="$image" --progress="$level" \
-      --focused-output --monitor=-1 >/dev/null 2>&1 || true
+    "$script_dir/osd-show" "$image" "$level" || true
 else
     gdbus call --session \
       --dest org.gnome.Shell \

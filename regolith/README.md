@@ -17,11 +17,13 @@ regolith/
 │   ├── Xresources.d/10_user      # stable wm.* / i3xrocks.* keys
 │   ├── flags/                    # FTUE flags (tour already seen)
 │   ├── looks/{dark,light}-look/root
-│   ├── sway/config.d/            # dropdown, theme toggle, brightness, workspaces
+│   ├── sway/config.d/            # dropdown, theme toggle, media keys, workspaces
+│   ├── avizo/config.ini          # themed media-key OSD geometry/timing
 │   └── i3status-rust/
 │       ├── config.toml.in        # @HOME@ placeholders, rendered on install
 │       ├── theme-dark.toml
 │       └── theme-light.toml
+├── assets/avizo/{dark,light}/    # Ayu-style volume/mic/brightness OSD icons
 ├── bin/                          # called by repo path, not ~/.local/bin
 ├── greeter/                      # LightDM greeter sync (optional, sudo)
 ├── systemd/user/                 # user units
@@ -56,9 +58,10 @@ Then clone and import only what you want. Components are:
 |--------------|--------------|
 | `xresources` | links `Xresources.d` and writes the local `Xresources` stub |
 | `looks`      | links `dark-look` / `light-look` and their wallpapers |
-| `sway`       | links the sway `config.d` overrides (dropdown, brightness keys, workspaces, theme toggle) |
+| `sway`       | links the sway `config.d` overrides (dropdown, media keys, workspaces, theme toggle) |
 | `flags`      | links the FTUE flags (stops the tour reappearing) |
 | `bar`        | links the bar themes and renders `config.toml` |
+| `avizo`      | links the themed media-key OSD config |
 | `gtk`        | links the libadwaita accent override |
 | `dconf`      | loads input-sources, pointer, idle, and power keys |
 | `systemd`    | links and enables `kitty-theme-follow.service` |
@@ -98,7 +101,9 @@ All scripts are run from their repo path; none are installed into
 `$HOME/.dotfiles/regolith/bin/...`.
 
 - `theme-toggle` — switch look, GTK scheme, bar theme, and greeter.
-- `brightness-step` — brightness keys with avizo feedback.
+- `osd-show` — draw the Ayu-themed avizo OSD (picks dark/light palette and icon).
+- `volume-step` — volume/mic keys with the themed avizo feedback.
+- `brightness-step` — brightness keys with the themed avizo feedback.
 - `i3-cycle-workspace` — workspace cycling without wrapping at the ends.
 - `i3xrocks-theme-box` — the bar's flat light/dark sun/moon icon.
 - `regolith-bar-weather`, `regolith-bar-bluetooth` — custom bar blocks.

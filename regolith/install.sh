@@ -16,6 +16,7 @@ HOME_DIR="${HOME:?HOME is not set}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME_DIR/.config}"
 REGOLITH_CONFIG="$CONFIG_DIR/regolith3"
 GTK_DIR="$CONFIG_DIR/gtk-4.0"
+AVIZO_DIR="$CONFIG_DIR/avizo"
 SYSTEMD_USER="$CONFIG_DIR/systemd/user"
 TS="$(date +%Y%m%d%H%M%S)"
 
@@ -26,13 +27,14 @@ WANT=()
 SKIP=()
 WANT_GREETER=0
 
-COMPONENTS=(xresources looks sway flags bar gtk dconf systemd)
+COMPONENTS=(xresources looks sway flags bar avizo gtk dconf systemd)
 DESCRIPTIONS=(
   "xresources   link Xresources.d and write the machine-local Xresources stub"
   "looks        link the dark-look and light-look definitions and wallpapers"
   "sway         link the sway config.d keybindings and dropdown"
   "flags        link the Regolith FTUE flags (keeps the tour from reappearing)"
   "bar          link the i3status-rs themes and render config.toml"
+  "avizo        link the themed media-key OSD config (Ayu colours and layout)"
   "gtk          link the libadwaita accent override"
   "dconf        load curated GNOME dconf keys (input, pointer, idle, power)"
   "systemd      link and enable the user unit(s)"
@@ -210,6 +212,11 @@ install_bar() {
     say "  link: $dst/theme.toml -> theme-$mode.toml"
     ((DRY)) || ln -s "theme-$mode.toml" "$dst/theme.toml"
   fi
+}
+
+install_avizo() {
+  say "avizo:"
+  ensure_link "$REPO_DIR/config/avizo/config.ini" "$AVIZO_DIR/config.ini" file
 }
 
 install_gtk() {
