@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# i3xrocks block: a flat light/dark theme switch label.
+# i3xrocks block: a flat light/dark theme switch icon.
 #
 # Left-click runs theme-toggle, exactly like Super+Shift+D. The block shows the
-# active look as an accent-coloured sun/moon followed by its name ("light" /
-# "dark"), drawn in the bar's own text colour on the bar's background -- no
-# tile. i3xrocks.theme-box.color supplies the accent for the glyph.
+# active look as an accent-coloured sun/moon icon on the bar's background -- no
+# tile or text. i3xrocks.theme-box.color supplies the accent for the glyph.
 set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -27,17 +26,13 @@ resource() {
 }
 
 ACCENT="$(resource i3xrocks.theme-box.color '#FFA759')"
-TEXT="$(resource wm.bar.statusline.color '#E6E1CF')"
 
-# The glyph and word name the look that is active right now.
+# The glyph names the look that is active right now.
 if [[ "$(resource regolith.look dark-look)" == "light-look" ]]; then
     GLYPH=$'\u2600'
-    WORD=light
 else
     GLYPH=$'\u263e'
-    WORD=dark
 fi
 
-# Flat label: no background, just the bar's own colours and spacing.
-printf '<span foreground="%s">%s</span> <span foreground="%s">%s</span>\n' \
-    "$ACCENT" "$GLYPH" "$TEXT" "$WORD"
+# Flat icon: no background or text, just the accent-coloured glyph.
+printf '<span foreground="%s">%s</span>\n' "$ACCENT" "$GLYPH"

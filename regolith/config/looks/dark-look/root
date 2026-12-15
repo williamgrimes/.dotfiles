@@ -73,7 +73,7 @@ gtk.monospace_font_name: gtk_monospace_font_name
 
 wm.bar.separator.color: color_base3
 
-! i3xrocks light/dark switch: accent of the sun/moon label.
+! i3xrocks light/dark switch: accent of the sun/moon icon.
 i3xrocks.theme-box.color: color_orange
 
 wm.bar.workspace.focused.text.color: color_base03

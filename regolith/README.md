@@ -100,7 +100,7 @@ All scripts are run from their repo path; none are installed into
 - `theme-toggle` — switch look, GTK scheme, bar theme, and greeter.
 - `brightness-step` — brightness keys with avizo feedback.
 - `i3-cycle-workspace` — workspace cycling without wrapping at the ends.
-- `i3xrocks-theme-box` — the bar's flat light/dark switch label.
+- `i3xrocks-theme-box` — the bar's flat light/dark sun/moon icon.
 - `regolith-bar-weather`, `regolith-bar-bluetooth` — custom bar blocks.
 - `papirus-folders`, `papirus-orange` — Papirus folder-colour helper.
 
