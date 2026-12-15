@@ -6,12 +6,16 @@ theme = "@HOME@/.config/regolith3/i3status-rust/theme.toml"
 [icons]
 icons = "awesome4"
 
-# Focused window title, leftmost in the bar.
+# Focused window title, leftmost in the bar. Poll sway so an empty workspace
+# (or the hidden Kitty dropdown) leaves the block blank rather than showing a
+# stale title or "Failed to render full text".
 [[block]]
-block = "focused_window"
-[block.format]
-full = " $title.str(max_w:21)"
-short = " $title.str(max_w:10)"
+block = "custom"
+command = "@HOME@/.dotfiles/regolith/bin/regolith-bar-window"
+json = true
+hide_when_empty = true
+interval = 1
+format = " $text.str(max_w:21)"
 
 # Current weather. The location, wttr.in format and units come from the
 # i3xrocks.weather.* resources.

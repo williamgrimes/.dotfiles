@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# i3status-rs block: title of the currently focused sway window.
+#
+# This polls sway instead of using i3status-rs's native focused_window block.
+# The native block only follows window/workspace-init events, so it can keep a
+# stale title when focus falls back to an empty workspace (for example after
+# hiding the Kitty dropdown). Querying the focused node also lets us treat the
+# hidden dropdown helper as no application at all.
+#
+# Prints one JSON object for an i3status-rs "custom" block with json = true.
+# An empty object hides the block when no application is focused.
+set -euo pipefail
+
+TREE=$(swaymsg -t get_tree 2>/dev/null) || TREE=''
+
+if [[ -z "$TREE" ]]; then
+    printf '{}\n'
+    exit 0
+fi
+
+printf '%s' "$TREE" | jq -c '
+    [
+        .. | objects
+        | select(.focused == true)
+        | select(.type == "con" or .type == "floating_con")
+        | select(.app_id != null or .window_properties != null)
+        | select(.app_id != "kitty-dropdown")
+    ][0] as $window
+    | if ($window.name // "") == "" then
+        {}
+      else
+        {text: $window.name}
+      end
+'
