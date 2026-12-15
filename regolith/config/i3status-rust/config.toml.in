@@ -129,9 +129,8 @@ format = "$icon $text.pango-str()"
 button = "left"
 cmd = "regolith-control-center datetime"
 
-# Flat light/dark theme switch: an accent sun/moon icon.
-# i3xrocks.theme-box.color (each look defines it) sets the accent. Left click
-# toggles the theme, exactly like Super+Shift+D.
+# Flat light/dark theme switch: a sun/moon icon in the bar's text colour.
+# Left click toggles the theme, exactly like Super+Shift+D.
 [[block]]
 block = "custom"
 command = "@HOME@/.dotfiles/regolith/bin/i3xrocks-theme-box"

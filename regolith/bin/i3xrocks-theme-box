@@ -2,8 +2,8 @@
 # i3xrocks block: a flat light/dark theme switch icon.
 #
 # Left-click runs theme-toggle, exactly like Super+Shift+D. The block shows the
-# active look as an accent-coloured sun/moon icon on the bar's background -- no
-# tile or text. i3xrocks.theme-box.color supplies the accent for the glyph.
+# active look as a sun/moon icon in the bar's text colour on the bar's
+# background -- no tile or text.
 set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -25,7 +25,7 @@ resource() {
     fi
 }
 
-ACCENT="$(resource i3xrocks.theme-box.color '#FFA759')"
+COLOUR="$(resource wm.bar.statusline.color '#E6E1CF')"
 
 # The glyph names the look that is active right now.
 if [[ "$(resource regolith.look dark-look)" == "light-look" ]]; then
@@ -34,5 +34,5 @@ else
     GLYPH=$'\u263e'
 fi
 
-# Flat icon: no background or text, just the accent-coloured glyph.
-printf '<span foreground="%s">%s</span>\n' "$ACCENT" "$GLYPH"
+# Flat icon: no background or text, just the bar-text-coloured glyph.
+printf '<span foreground="%s">%s</span>\n' "$COLOUR" "$GLYPH"
