@@ -76,8 +76,8 @@ gtk.monospace_font_name: gtk_monospace_font_name
 
 wm.bar.separator.color: color_base01
 
-! i3xrocks light/dark switch box: dark on the light bar.
-i3xrocks.theme-box.color: #1F2430
+! i3xrocks light/dark switch: accent of the sun/moon label.
+i3xrocks.theme-box.color: color_orange
 
 wm.bar.workspace.focused.text.color: #1F2430
 wm.bar.workspace.active.text.color: #1F2430

@@ -131,10 +131,10 @@ format = "$icon $text.pango-str()"
 button = "left"
 cmd = "regolith-control-center datetime"
 
-# Small light/dark theme switch box, like the X11 session's theme-box block.
-# The colour comes from i3xrocks.theme-box.color, which each look defines, so
-# it is light on the dark bar and dark on the light bar. Left click toggles
-# the theme, exactly like Super+Shift+D.
+# Flat light/dark theme switch, like the X11 session's theme-box block: an
+# accent sun/moon plus the current look's name in the bar's text colour.
+# i3xrocks.theme-box.color (each look defines it) sets the accent. Left click
+# toggles the theme, exactly like Super+Shift+D.
 [[block]]
 block = "custom"
 command = "@HOME@/.dotfiles/regolith/bin/i3xrocks-theme-box"
