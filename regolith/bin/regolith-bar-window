@@ -19,6 +19,28 @@ if [[ -z "$TREE" ]]; then
 fi
 
 printf '%s' "$TREE" | jq -c '
+    # Keep the bar title to 40 characters, but avoid cutting off useful text
+    # unnecessarily: drop a known application suffix first, then prefer a word
+    # boundary and use an ellipsis. A single overlong word is hard-truncated.
+    def fit_bar:
+        if length <= 40 then
+            .
+        else
+            sub(" - (Brave|Google Chrome|Chromium|Mozilla Firefox|Mozilla Thunderbird|Visual Studio Code)$"; "") as $trimmed
+            | if ($trimmed | length) <= 40 then
+                $trimmed
+              else
+                ($trimmed[0:39]) as $prefix
+                | ($trimmed[39:40]) as $next
+                | (if ($next | test("\\s")) or ($prefix | test("\\s$")) then
+                    $prefix
+                   else
+                    $prefix | sub("\\s+\\S*$"; "")
+                   end
+                  | sub("\\s+$"; "")) + "…"
+              end
+        end;
+
     [
         .. | objects
         | select(.focused == true)
@@ -29,6 +51,6 @@ printf '%s' "$TREE" | jq -c '
     | if ($window.name // "") == "" then
         {}
       else
-        {text: $window.name}
+        {text: ($window.name | fit_bar)}
       end
 '
