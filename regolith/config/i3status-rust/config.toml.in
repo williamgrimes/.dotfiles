@@ -15,7 +15,7 @@ command = "@HOME@/.dotfiles/regolith/bin/regolith-bar-window"
 json = true
 hide_when_empty = true
 interval = 1
-format = " $text.str(max_w:21)"
+format = " $text.str(max_w:40)"
 
 # Current weather. The location, wttr.in format and units come from the
 # i3xrocks.weather.* resources.
