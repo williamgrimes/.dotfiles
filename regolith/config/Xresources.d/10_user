@@ -5,9 +5,9 @@ i3xrocks.date.format2: [%Y-%m-%d] [%H:%M:%S]
 i3xrocks.time.interval: 1
 i3xrocks.weather.location: Freiburg
 
-wm.bar.font: BitstreamVeraSansMono Nerd Font 12
-wm.font: BitstreamVeraSansMono Nerd Font 12
-i3xrocks.value.font: BitstreamVeraSansMono Nerd Font 12
+wm.bar.font: BitstreamVeraSansMono Nerd Font 14
+wm.font: BitstreamVeraSansMono Nerd Font 14
+i3xrocks.value.font: BitstreamVeraSansMono Nerd Font 14
 
 !! OVERRIDES
 ! Workspace cycling is handled by ~/.dotfiles/regolith/bin/i3-cycle-workspace,
