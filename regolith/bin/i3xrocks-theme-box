@@ -27,11 +27,13 @@ resource() {
 
 COLOUR="$(resource wm.bar.statusline.color '#E6E1CF')"
 
-# The glyph names the look that is active right now.
+# The glyph names the look that is active right now. Use the filled Material
+# Design waning-crescent glyph from the Nerd Font rather than the outlined
+# Unicode moon symbol.
 if [[ "$(resource regolith.look dark-look)" == "light-look" ]]; then
     GLYPH=$'\u2600'
 else
-    GLYPH=$'\u263e'
+    GLYPH=$'\U000F0F65'
 fi
 
 # Flat icon: no background or text, just the bar-text-coloured glyph.
