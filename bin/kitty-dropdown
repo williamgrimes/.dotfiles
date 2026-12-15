@@ -37,7 +37,7 @@ win_visible() {
 
 spawn_if_missing() {
   have_win && return 0
-  wm_exec "exec --no-startup-id kitty --class $CLASS $HOME/.local/bin/tmux-shell.sh"
+  wm_exec "exec --no-startup-id kitty --class $CLASS $HOME/.dotfiles/bin/tmux-shell.sh"
   for _ in $(seq 1 60); do
     have_win && return 0
     sleep 0.05

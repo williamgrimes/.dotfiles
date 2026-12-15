@@ -4,7 +4,7 @@ This script sets up dotfiles configuration, either locally or remotely.
 
 It first checks if the --local, or --remote flag is passed as a command-line argument.
 It configures remote dotfiles by calling the backup_and_link function with a set of remote dotfiles.
-If the flag is not passed, it first backs up the existing fish config directory and bin directory,
+If the flag is not passed, it first backs up the existing kitty, fish, and yazi config directories,
 then replaces them with symlinks to the dotfiles versions, and finally creates symlinks for
 a set of local dotfiles and the emacs configuration directory.
 
@@ -84,7 +84,8 @@ if [ "$1" == "--local" ]; then
     backup_and_link_dir ".config/kitty" "~/.dotfiles/kitty"
     backup_and_link_dir ".config/fish" "~/.dotfiles/fish"
     backup_and_link_dir ".config/yazi" "~/.dotfiles/yazi"
-    backup_and_link_dir ".local/bin" "~/.dotfiles/bin"
+    # ~/.local/bin is deliberately not linked: configs reference ~/.dotfiles/bin
+    # directly, and installer-managed binaries (uv, uvx) live in ~/.local/bin.
 
     backup_and_link ".gitconfig"
     backup_and_link ".tmux.conf"

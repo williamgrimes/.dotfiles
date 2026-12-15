@@ -5,7 +5,7 @@
 # alive for ssh + remote tmux attach, and `tmux a` brings you back.
 #
 # Normal kitty windows run fish directly; only the dropdown passes this as its
-# program (see ~/.local/bin/kitty-dropdown).
+# program (see ~/.dotfiles/bin/kitty-dropdown).
 
 session="$(hostname -s)"
 tmux new-session -A -s "$session"
