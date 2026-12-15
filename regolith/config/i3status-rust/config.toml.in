@@ -13,20 +13,6 @@ block = "focused_window"
 full = " $title.str(max_w:21) |"
 short = " $title.str(max_w:10) |"
 
-# The active keyboard layout, updated as soon as it changes. A left click opens
-# the keyboard settings, where input sources are added and removed.
-[[block]]
-block = "keyboard_layout"
-# Only with a keyboard that has a layout: without one (a headless or remote
-# session) the block shows "Failed to get current input". Checked when the
-# bar starts.
-if_command = "swaymsg -t get_inputs -r | grep -q '\"xkb_active_layout_name\": *\"'"
-driver = "sway"
-format = " \uf11c $layout "
-[[block.click]]
-button = "left"
-cmd = "regolith-control-center keyboard"
-
 # Current weather. The location, wttr.in format and units come from the
 # i3xrocks.weather.* resources.
 [[block]]
