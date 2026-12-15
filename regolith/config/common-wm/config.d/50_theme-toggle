@@ -1,2 +1,4 @@
 # Super+Shift+D: toggle the Ayu light/dark system theme.
+# Loaded by both sessions: this lives in common-wm/config.d, not in either
+# session's own config.d directory.
 bindsym $mod+Shift+d exec --no-startup-id $HOME/.dotfiles/regolith/bin/theme-toggle

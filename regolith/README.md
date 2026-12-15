@@ -1,15 +1,18 @@
-# Regolith settings (Regolith 3 / Ubuntu 26.04, Wayland)
+# Regolith settings (Regolith 3 / Ubuntu 26.04, X11 + Wayland)
 
-Portable Regolith desktop settings: sway window-manager overrides, the
-`dark-look` / `light-look` looks, the i3status-rs bar, theme scripts, and a
-few curated GNOME keys.
+Portable Regolith desktop settings: i3 and sway window-manager overrides plus
+the keybindings both sessions run, the `dark-look` / `light-look` looks, the
+i3status-rs bar, theme scripts, and a few curated GNOME keys.
 
 The repo is the source of truth. `install.sh` symlinks the portable pieces
 into `~/.config/regolith3`, so editing them here takes effect on the next
 session reload. Only machine-local files are generated and never committed.
 
-Nothing X11-specific is included (no i3 config, no i3xrocks, no
-gnome-flashback units).
+Both sessions read one config tree, so anything they run identically belongs
+in `common-wm/config.d`; only the real differences (the dropdown's window
+rule, the brightness keys, the bar) live in `i3/` and `sway/`. The X11 bar
+(i3xrocks) and the gnome-flashback units are still not included — the X11
+session runs Regolith's default bar.
 
 ## Layout
 
@@ -20,7 +23,9 @@ regolith/
 │   ├── Xresources.d/10_user      # stable wm.* / i3xrocks.* keys
 │   ├── flags/                    # FTUE flags (tour already seen)
 │   ├── looks/{dark,light}-look/root
-│   ├── sway/config.d/            # dropdown, theme toggle, brightness, workspaces
+│   ├── common-wm/config.d/       # keybindings both sessions run
+│   ├── i3/config.d/              # dropdown (X11)
+│   ├── sway/config.d/            # dropdown, brightness keys (Wayland)
 │   └── i3status-rust/
 │       ├── config.toml.in        # @HOME@ placeholders, rendered on install
 │       ├── theme-dark.toml
@@ -59,7 +64,9 @@ Then clone and import only what you want. Components are:
 |--------------|--------------|
 | `xresources` | links `Xresources.d` and writes the local `Xresources` stub |
 | `looks`      | links `dark-look` / `light-look` and their wallpapers |
-| `sway`       | links the sway `config.d` overrides |
+| `i3`         | links the i3 `config.d` overrides (dropdown) |
+| `common-wm`  | links the `config.d` overrides both sessions load (workspaces, theme toggle) |
+| `sway`       | links the sway `config.d` overrides (dropdown, brightness keys) |
 | `flags`      | links the FTUE flags (stops the tour reappearing) |
 | `bar`        | links the bar themes and renders `config.toml` |
 | `gtk`        | links the libadwaita accent override |
@@ -75,7 +82,7 @@ git clone git@github.com:williamgrimes/.dotfiles.git ~/.dotfiles
 ~/.dotfiles/regolith/install.sh --all
 
 # or pick:
-~/.dotfiles/regolith/install.sh --link xresources looks bar
+~/.dotfiles/regolith/install.sh --link xresources looks i3 common-wm bar
 ~/.dotfiles/regolith/install.sh --copy sway flags
 
 # optional pieces
@@ -87,7 +94,8 @@ sudo ~/.dotfiles/regolith/bin/papirus-orange   # orange Papirus folders
 snapshots a component into place if you want to edit it independently.
 Existing paths are moved aside as `<path>.bak-YYYYMMDDHHMMSS`.
 
-Then log out and back in (or `swaymsg reload`), and select a look:
+Then log out and back in (or `swaymsg reload` / `i3-msg restart`), and select
+a look:
 
 ```bash
 regolith-look set dark-look     # or light-look
@@ -116,7 +124,8 @@ fish_add_path ~/.dotfiles/regolith/bin
 ## Deliberately excluded
 
 - `kanshi/` and `monitors.xml` — per-machine display layout.
-- i3 / i3xrocks / gnome-flashback units — X11 session.
+- i3xrocks blocklet config and gnome-flashback units — the X11 session runs
+  Regolith's default bar and desktop integration.
 - `Xresources.bak-*`, `*.pre-wayland`, disabled configs.
 - Touchpad speed and other device-dependent values.
 - LightDM autologin / session choice.
@@ -128,3 +137,7 @@ fish_add_path ~/.dotfiles/regolith/bin
   `~`.
 - `theme-toggle` calls the installed `/usr/local/bin/regolith-greeter-theme`
   (installed by `install.sh --greeter`); it silently skips if absent.
+- Brightness keys are only overridden in sway
+  (`config/sway/config.d/55_brightness-keys`); i3 still uses Regolith's stock
+  binding. Porting it needs the stock binding parked in `Xresources` first,
+  because i3 reports duplicate keybindings where sway just takes the last one.

@@ -30,9 +30,15 @@ have_win() {
     'any(.. | objects; .app_id? == $c or .window_properties?.class? == $c)' >/dev/null 2>&1
 }
 
-win_visible() {
-  wm_msg -t get_tree | jq -e --arg c "$CLASS" \
-    'any(.. | objects; (.app_id? == $c or .window_properties?.class? == $c) and .visible == true)' >/dev/null 2>&1
+# Where the dropdown is decides what a toggle means: shown means it sits on a
+# real workspace, hidden means it is parked in the scratchpad. i3's tree has no
+# "visible" field (sway's does), so ask the scratchpad workspace rather than
+# the window node. Both i3 and sway name it __i3_scratch.
+in_scratchpad() {
+  wm_msg -t get_tree | jq -e --arg c "$CLASS" '
+    [.. | objects | select(.name? == "__i3_scratch")
+     | [.. | objects | select(.window_properties?.class? == $c or .app_id? == $c)]
+     | length] | add // 0 | . > 0' >/dev/null 2>&1
 }
 
 spawn_if_missing() {
@@ -55,11 +61,15 @@ if [[ "${1:-}" == "--hidden" ]]; then
 fi
 
 sel=$(win_selector)
-if win_visible; then
-  # Hide it again; this also drops fullscreen.
-  wm_exec "$sel move scratchpad"
+if in_scratchpad; then
+  # Bring it to the current workspace (it may be left behind on another
+  # workspace), then cover the bar with fullscreen.
+  # "move container to workspace" is the form i3 and sway both accept; the
+  # shorter "move to workspace" is sway-only shorthand.
+  wm_exec "$sel move container to workspace current; $sel fullscreen enable; $sel focus"
 else
-  # Bring it to the current workspace (it may be parked in the scratchpad or
-  # left behind on another workspace), then cover the bar with fullscreen.
-  wm_exec "$sel move to workspace current; $sel fullscreen enable; $sel focus"
+  # Hide it again. Leave fullscreen first: i3 does not move a fullscreen
+  # container to the scratchpad, and this way the window comes back at the
+  # size it had rather than re-resized on every show.
+  wm_exec "$sel fullscreen disable; $sel move scratchpad"
 fi

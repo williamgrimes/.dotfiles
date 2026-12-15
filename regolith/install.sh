@@ -26,11 +26,13 @@ WANT=()
 SKIP=()
 WANT_GREETER=0
 
-COMPONENTS=(xresources looks sway flags bar gtk dconf systemd)
+COMPONENTS=(xresources looks i3 common-wm sway flags bar gtk dconf systemd)
 DESCRIPTIONS=(
   "xresources   link Xresources.d and write the machine-local Xresources stub"
   "looks        link the dark-look and light-look definitions and wallpapers"
-  "sway         link the sway config.d keybindings and dropdown"
+  "i3           link the i3 config.d keybindings and dropdown"
+  "common-wm    link the keybindings that both sessions load"
+  "sway         link the sway config.d dropdown and brightness keys"
   "flags        link the Regolith FTUE flags (keeps the tour from reappearing)"
   "bar          link the i3status-rs themes and render config.toml"
   "gtk          link the libadwaita accent override"
@@ -171,6 +173,16 @@ EOF
 install_looks() {
   say "looks:"
   ensure_link "$REPO_DIR/config/looks" "$REGOLITH_CONFIG/looks" dir
+}
+
+install_i3() {
+  say "i3:"
+  ensure_link "$REPO_DIR/config/i3/config.d" "$REGOLITH_CONFIG/i3/config.d" dir
+}
+
+install_common-wm() {
+  say "common-wm:"
+  ensure_link "$REPO_DIR/config/common-wm/config.d" "$REGOLITH_CONFIG/common-wm/config.d" dir
 }
 
 install_sway() {
