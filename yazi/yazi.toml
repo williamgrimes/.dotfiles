@@ -21,3 +21,19 @@ max_height = 1600
 # Slowest/best downscale filter, and a higher-quality cache than the default 75.
 image_filter  = "lanczos3"
 image_quality = 90
+
+# Org files go to the Emacs daemon (systemd user service `emacs.service`,
+# `--fg-daemon` calls server-start, so emacsclient finds the default socket).
+# block = true: Yazi hides to the alternate screen and the TTY frame owns the
+# terminal; `C-x #` (server-edit) kills the frame and Yazi resumes.
+[opener]
+emacs = [
+	{ run = "emacsclient -t %s", desc = "Emacs (terminal frame)", block = true, for = "unix" },
+]
+
+# Prepended, so it wins over the preset { mime = "text/*", use = "edit" } rule
+# while every other file keeps the $EDITOR opener (`rules` would replace them all).
+[open]
+prepend_rules = [
+	{ url = "*.org", use = "emacs" },
+]
