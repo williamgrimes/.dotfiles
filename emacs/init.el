@@ -244,7 +244,7 @@
   (global-set-key (kbd "C-|") #'theme-looper-select-theme)
   (global-set-key (kbd "C-M-|") #'theme-looper-select-theme-from-all))
 
-(defvar my/theme-dark 'leuven-dark)
+(defvar my/theme-dark 'sanityinc-tomorrow-night)
 (defvar my/theme-light 'leuven)
 
 (defun my/system-color-scheme ()
