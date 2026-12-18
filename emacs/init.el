@@ -33,17 +33,17 @@
 
 ;;; Appearance and behaviour
 
-(defvar my/font-family "Fira Code"
-  "Preferred default font family.")
+(defvar my/font-family "Maple Mono NF"
+  "Preferred default font family, matching kitty's font_family.")
 
 ;; Setting :font to a missing family signals an error; :family does not.
 (when (display-graphic-p)
   (if (and (ignore-errors (find-font (font-spec :family my/font-family)))
            (memq my/font-family (font-family-list)))
-      (set-face-attribute 'default nil :family my/font-family :height 150)
+      (set-face-attribute 'default nil :family my/font-family :height 160)
     (display-warning
      'my/init
-     (format "Font %s not found; install fonts-firacode" my/font-family)
+     (format "Font %s not found; install Maple Mono NF" my/font-family)
      :warning)))
 
 (menu-bar-mode -1)

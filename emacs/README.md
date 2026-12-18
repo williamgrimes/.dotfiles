@@ -29,11 +29,9 @@ M-x all-the-icons-install-fonts
 ```
 
 This installs the icon fonts used by the dashboard and Dired. It is separate
-from Fira Code. If Fira Code is missing:
-
-```sh
-sudo apt install fonts-firacode
-```
+from Maple Mono NF (the same font kitty uses). If Maple Mono NF is missing,
+install it from [Maple Mono releases](https://github.com/subframe7536/maple-font/releases)
+(or via your package manager).
 
 `vterm` compiles a native module on first use. This needs `cmake` and
 `libtool-bin` available. Run:
